@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arab tili darajasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:sans-serif;margin:0;padding:24px 16px;text-align:center;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#111)}
+button{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;font-size:17px;border:0;border-radius:12px;background:var(--tg-theme-button-color,#2481cc);color:var(--tg-theme-button-text-color,#fff)}
+button:disabled{opacity:.45}
+button.ok{background:#2e9e4f;opacity:1}
+button.no{background:#d64545;opacity:1}
+.ar{font-size:42px;margin:18px 0;direction:rtl}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const NAMES = ["1-daraja: Harflar", "2-daraja: So'zlar", "3-daraja: Iboralar", "4-daraja: Grammatika"];
+
+// Har bir savol: [savol, arabcha, TO'G'RI javob, xato, xato]
+// PLACEMENT: boshlang'ich daraja testi (har darajadan 3 ta)
+const PLACEMENT = [
+ [["Bu qaysi harf?","ب","Bo","To","Nun"],["Bu qaysi harf?","م","Mim","Lom","Kof"],["Bu qaysi harf?","س","Sin","Shin","Sod"]],
+ [["Tarjimasi?","كِتَابٌ","Kitob","Qalam","Eshik"],["Tarjimasi?","بَيْتٌ","Uy","Maktab","Daraxt"],["Tarjimasi?","مَاءٌ","Suv","Non","Sut"]],
+ [["Ma'nosi?","صَبَاحُ الْخَيْرِ","Xayrli tong","Xayrli tun","Xayr"],["Ma'nosi?","مَا اسْمُكَ؟","Isming nima?","Qayerdansan?","Yoshing nechada?"],["Ma'nosi?","أَنَا طَالِبٌ","Men talabaman","Sen talabasan","U talaba"]],
+ [["\"Kitoblar\" qaysi?","","كُتُبٌ","كَاتِبٌ","مَكْتَبٌ"],["Bo'sh joyga mosini tanlang","هِيَ ... الدَّرْسَ","تَكْتُبُ","يَكْتُبُ","أَكْتُبُ"],["Bo'sh joyga mosini tanlang","ذَهَبْتُ إِلَى ...","الْمَدْرَسَةِ","الْمَدْرَسَةُ","الْمَدْرَسَةَ"]]
+];
+
+// LEVELS: har bir daraja testi
+const LEVELS = [
+ [["Bu qaysi harf?","ا","Alif","Lom","Vov"],["Bu qaysi harf?","ت","To","Bo","Sa"],["Bu qaysi harf?","ج","Jim","Xo","Ho"],["Bu qaysi harf?","ر","Ro","Zay","Dol"],["Bu qaysi harf?","ن","Nun","Bo","Yo"]],
+ [["Tarjimasi?","قَلَمٌ","Qalam","Daftar","Kitob"],["Tarjimasi?","بَابٌ","Eshik","Deraza","Devor"],["Tarjimasi?","شَمْسٌ","Quyosh","Oy","Yulduz"],["Tarjimasi?","أُمٌّ","Ona","Ota","Opa"],["Tarjimasi?","خُبْزٌ","Non","Go'sht","Suv"]],
+ [["Ma'nosi?","شُكْرًا","Rahmat","Kechirasiz","Marhamat"],["Ma'nosi?","كَيْفَ حَالُكَ؟","Ahvoling qalay?","Isming nima?","Qayerdasan?"],["Ma'nosi?","مَعَ السَّلَامَةِ","Xayr, sog' bo'ling","Xush kelibsiz","Xayrli tong"],["Ma'nosi?","مِنْ أَيْنَ أَنْتَ؟","Qayerdansan?","Qayerga ketyapsan?","Sen kimsan?"],["Ma'nosi?","هٰذَا بَيْتِي","Bu mening uyim","Bu sening uying","U uyda"]],
+ [["\"Qalamlar\" qaysi?","","أَقْلَامٌ","قَلَمَانِ","قَلَمٌ"],["\"Ikkita kitob\" qaysi?","","كِتَابَانِ","كُتُبٌ","كِتَابٌ"],["Mosini tanlang","هُوَ ... الْقُرْآنَ","يَقْرَأُ","تَقْرَأُ","أَقْرَأُ"],["Mosini tanlang","... طَالِبَةٌ","هِيَ","هُوَ","هُمْ"],["Mosini tanlang","الْقَلَمُ فِي ...","الْحَقِيبَةِ","الْحَقِيبَةُ","الْحَقِيبَةَ"]]
+];
+
+let saved = null;
+try { const v = localStorage.getItem("arabLevel"); if (v !== null) saved = Number(v); } catch (e) {}
+function save(n) { saved = n; try { localStorage.setItem("arabLevel", n); } catch (e) {} }
+
+const app = document.getElementById("app");
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; app.appendChild(e); return e; }
+function btn(text, fn) { const b = el("button", text); b.onclick = fn; return b; }
+
+function home() {
+  app.innerHTML = "";
+  el("h2", "Arab tili 📚");
+  if (saved === null) {
+    el("p", "Avval darajangizni aniqlaymiz. 12 ta savol.");
+    btn("Daraja testini boshlash", placement);
+    return;
+  }
+  el("p", saved >= LEVELS.length ? "Barcha darajalardan o'tdingiz! 🎉" : "Sizning darajangiz: " + NAMES[saved]);
+  NAMES.forEach((name, i) => {
+    const b = btn((i < saved ? "✅ " : i === saved ? "▶️ " : "🔒 ") + name, () => levelTest(i));
+    b.disabled = i > saved;
+  });
+  btn("Daraja testini qayta topshirish", placement);
+}
+
+function quiz(list, done) {
+  let i = 0; const results = [];
+  function show() {
+    app.innerHTML = "";
+    const [q, ar, right, ...wrong] = list[i];
+    el("p", (i + 1) + " / " + list.length);
+    el("h3", q);
+    if (ar) el("div", ar, "ar");
+    const buttons = [right, ...wrong].sort(() => Math.random() - 0.5).map(o => {
+      const b = btn(o, () => {
+        buttons.forEach(x => { x.disabled = true; if (x.textContent === right) x.className = "ok"; });
+        if (o !== right) b.className = "no";
+        results.push(o === right);
+        setTimeout(() => { i++; i < list.length ? show() : done(results); }, 900);
+      });
+      return b;
+    });
+  }
+  show();
+}
+
+function placement() {
+  quiz(PLACEMENT.flat(), r => {
+    let level = 0;
+    // Darajadagi 3 savoldan kamida 2 tasi to'g'ri bo'lsa, keyingisiga o'tadi
+    while (level < PLACEMENT.length && r.slice(level * 3, level * 3 + 3).filter(Boolean).length >= 2) level++;
+    level = Math.min(level, LEVELS.length - 1);
+    save(level);
+    result("To'g'ri javoblar: " + r.filter(Boolean).length + " / " + r.length, "Boshlash darajangiz: " + NAMES[level]);
+  });
+}
+
+function levelTest(n) {
+  quiz(LEVELS[n], r => {
+    const score = r.filter(Boolean).length;
+    const passed = score >= 4;
+    if (passed && n === saved) save(n + 1);
+    result("Natija: " + score + " / " + r.length, passed ? "Testdan o'tdingiz! 🎉" : "O'tish uchun 4 ta to'g'ri javob kerak. Yana urinib ko'ring.");
+  });
+}
+
+function result(a, b) { app.innerHTML = ""; el("h2", a); el("p", b); btn("Davom etish", home); }
+
+home();
+</script>
+</body>
+</html>
