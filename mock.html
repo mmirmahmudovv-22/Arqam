@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CEFR Mock</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+body{margin:0;padding:16px;font-family:Georgia,serif;background:linear-gradient(160deg,#0d0b07,#3a2a08,#0b2b22) fixed;color:#f8ecc4}
+#app{max-width:640px;margin:auto}h2,h3{color:#f3d57c;text-align:center}
+.ar{direction:rtl;text-align:right;font-size:21px;line-height:1.9;background:rgba(0,0,0,.45);border:1px solid #d4af37;border-radius:14px;padding:12px;margin:10px 0}
+button,select,textarea{box-sizing:border-box;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #d4af37;font:17px Georgia,serif}
+button{background:linear-gradient(135deg,#8c6a1c,#f6df8e 45%,#c99f33);color:#1c1404;font-weight:bold}
+select,textarea{background:#17130a;color:#f8ecc4;direction:rtl}
+#t{position:sticky;top:0;text-align:center;font-size:22px;background:#17130a;border-radius:10px;padding:6px}#t:empty{display:none}
+</style></head><body><div id="t"></div><div id="app"></div><script>
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+const app=document.getElementById("app"),T=document.getElementById("t");
+function el(g,t,c){const e=document.createElement(g);e.textContent=t||"";if(c)e.className=c;app.appendChild(e);return e}
+function btn(t,f){const b=el("button",t);b.onclick=f;return b}
+let iv;function timer(s,end){clearInterval(iv);const stop=Date.now()+s*1000;const f=()=>{const l=Math.max(0,Math.ceil((stop-Date.now())/1000));T.textContent="⏱ "+Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(!l){clearInterval(iv);end&&end()}};f();iv=setInterval(f,250)}
+function page(h){clearInterval(iv);T.textContent="";app.innerHTML="";el("h2",h);scrollTo(0,0)}
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+let Q=[];
+function sel(label,opts,right){el("div",label,"ar");const s=el("select");s.add(new Option("— اختر —",""));opts.forEach(o=>s.add(new Option(o[1],o[0])));Q.push({s,right,label})}
+const mc=(q,...o)=>sel(q,sh(o).map(x=>[x,x]),o[0]);
+const bank=l=>l.map((x,i)=>["ABCDEFGHIJ"[i],"ABCDEFGHIJ"[i]+") "+x]);
+const show=b=>el("div",b.map(x=>x[1]).join("\n"),"ar").style.whiteSpace="pre-line";
+function reading(){page("القراءة · O'qish (35 savol, 60 daqiqa)");Q=[];
+el("h3","الجزء الأول (1-6): ضع الكلمة المناسبة");
+const w=bank(["العقل","وقت","المكتبات","مفردات","الشاشات","عادة","ثمن","التركيز","الطقس","سفينة"]);show(w);
+el("div","القراءة غذاء ...(1)...، وهي ...(2)... يكتسبها الإنسان بالتدريج. يشكو كثير من الشباب من ضيق الـ...(3)...، مع أنهم يقضون ساعات طويلة أمام ...(4).... ومن يقرأ يوميا يكتسب ...(5)... جديدة، وتتحسن قدرته على ...(6)....","ar");
+["A","F","B","E","D","H"].forEach((k,i)=>sel("("+(i+1)+")",w,k));
+el("h3","الجزء الثاني (7-14): أي مكان يناسب كل نص؟");
+const p=bank(["المكتبة","المستشفى","المطار","المتحف","المصرف","مكتب البريد","النادي الرياضي","المزرعة","المدرسة","المطعم"]);show(p);
+[["يرجى من المسافرين التوجه إلى البوابة السابعة قبل إقلاع الرحلة بنصف ساعة.","C"],["يمكنك استعارة ثلاثة كتب لمدة أسبوعين، مع إمكانية تمديد المدة.","A"],["لا تلمس القطع الأثرية، فبعضها يعود إلى آلاف السنين.","D"],["لفتح حساب جديد أحضر بطاقة هويتك وأودع مبلغا صغيرا.","E"],["مواعيد زيارة المرضى من الرابعة إلى السادسة مساء.","B"],["نبدأ بتمارين الإحماء عشر دقائق ثم ننتقل إلى رفع الأثقال.","G"],["سيصل طردك خلال خمسة أيام، فاحتفظ برقم التتبع.","F"],["حان موسم الحصاد، والعمال يجمعون القمح منذ الفجر.","H"]].forEach((x,i)=>sel((i+7)+". "+x[0],p,x[1]));
+el("h3","الجزء الثالث (15-20): اختر عنوانا لكل فقرة");
+const h=bank(["الزراعة أكبر مستهلك للماء","دور الفرد في الترشيد","ندرة المياه العذبة","تقنيات تحلية البحر وتكلفتها","تاريخ صناعة السفن","التلوث يهدد المصادر","الماء سبب للتعاون أو النزاع","السياحة الشتوية"]);show(h);
+[["يغطي الماء معظم سطح الأرض، غير أن الصالح منه للشرب لا يتجاوز نسبة ضئيلة، وكثير منها محبوس في الجليد.","C"],["تذهب الحصة الكبرى من المياه المسحوبة إلى ري الحقول، ويضيع جزء كبير منها بسبب أساليب الري القديمة.","A"],["حين تلقي المصانع مخلفاتها في الأنهار دون معالجة، يصبح الماء خطرا على الإنسان والكائنات الحية.","F"],["لجأت دول ساحلية إلى إزالة الملح من مياه البحر، لكن هذه العملية تحتاج إلى طاقة كبيرة وأموال طائلة.","D"],["إغلاق الصنبور أثناء تنظيف الأسنان وإصلاح التسربات خطوات بسيطة يستطيع كل واحد منا القيام بها.","B"],["تشترك دول عدة في نهر واحد، فإما أن تتفق على اقتسامه بعدل، وإما أن تنشأ بينها خلافات حادة.","G"]].forEach((x,i)=>sel((i+15)+". "+x[0],h,x[1]));
+el("h3","الجزء الرابع (21-29)");
+el("div","العمل عن بعد\nلم يعد المكتب المكان الوحيد لإنجاز العمل، فقد اتجهت شركات كثيرة إلى السماح لموظفيها بالعمل من منازلهم. ويرى المؤيدون أن هذا النظام يوفر الوقت الضائع في المواصلات، ويمنح الموظف مرونة في تنظيم يومه. كما تستطيع الشركة أن توظف أصحاب الكفاءات أينما كانوا، وأن تخفض نفقات استئجار المباني.\nغير أن للأمر وجها آخر؛ إذ يشعر بعض العاملين بالعزلة، ويجدون صعوبة في الفصل بين حياتهم المهنية والأسرية، فتمتد ساعات عملهم إلى الليل. ويخشى المديرون من ضعف روح الفريق. ولهذا اختارت مؤسسات عديدة نظاما مختلطا يجمع بين الحضور أياما والعمل من البيت أياما أخرى.","ar").style.whiteSpace="pre-line";
+mc("21. ما الفائدة التي تعود على الموظف؟","توفير وقت المواصلات","زيادة الراتب","تقليل المهام","الحصول على إجازة أطول");
+mc("22. كيف تستفيد الشركة ماليا؟","بخفض نفقات استئجار المباني","ببيع الحواسيب","بإلغاء الرواتب","برفع أسعار منتجاتها");
+mc("23. لماذا تمتد ساعات العمل إلى الليل عند بعضهم؟","لصعوبة الفصل بين العمل والأسرة","لأن المدير يأمرهم بالسهر","لانقطاع الكهرباء نهارا","لاختلاف اللغة");
+mc("24. ما المقصود بالنظام المختلط؟","الجمع بين المكتب والبيت","العمل في شركتين","توظيف الرجال والنساء","العمل ليلا فقط");
+const tf=["صواب","خطأ","غير مذكور"].map(x=>[x,x]);
+[["25. يستطيع العمل عن بعد أن يوسع دائرة اختيار الموظفين.","صواب"],["26. جميع العاملين من البيت يشعرون بالسعادة.","خطأ"],["27. ارتفعت مبيعات الأثاث المنزلي بسبب العمل عن بعد.","غير مذكور"],["28. يقلق المديرون على روح الفريق.","صواب"],["29. رفضت كل المؤسسات النظام المختلط.","خطأ"]].forEach(x=>sel(x[0],tf,x[1]));
+el("h3","الجزء الخامس (30-35)");
+el("div","النوم والذاكرة\nيظن بعض الطلاب أن السهر ليلة الامتحان يمنحهم فرصة أكبر للنجاح، لكن الأبحاث تشير إلى خلاف ذلك. فالدماغ لا يتوقف عن العمل أثناء النوم، بل يعيد ترتيب ما تعلمه المرء خلال النهار، ويثبت المعلومات المهمة في الذاكرة طويلة المدى. أما الحرمان من النوم فيضعف الانتباه ويبطئ اتخاذ القرار ويعكر المزاج. وينصح المختصون بمواعيد ثابتة للنوم، والابتعاد عن الهاتف قبله بساعة، وتجنب المنبهات مساء. ولا يغني نوم عطلة نهاية الأسبوع الطويل تماما عن الانتظام في بقية الأيام.","ar").style.whiteSpace="pre-line";
+mc("30. ماذا يظن بعض الطلاب؟","أن السهر يزيد فرص النجاح","أن النوم يضمن النجاح","أن الامتحان غير مهم","أن الدراسة صباحا مستحيلة");
+mc("31. ماذا يفعل الدماغ أثناء النوم؟","يرتب المعلومات ويثبتها","يتوقف تماما","يمحو كل ما تعلمه","يتعلم لغة جديدة وحده");
+mc("32. أي مما يلي من آثار الحرمان من النوم؟","ضعف الانتباه","قوة الذاكرة","سرعة القرار","تحسن المزاج");
+mc("33. بم ينصح المختصون؟","ترك الهاتف قبل النوم بساعة","شرب القهوة مساء","تغيير موعد النوم يوميا","الدراسة حتى الفجر");
+mc("34. ما رأي الكاتب في نوم العطلة الطويل؟","لا يعوض تماما عن الانتظام","يكفي وحده","يضر دائما بالقلب","أفضل من النوم المنتظم");
+mc("35. ما الفكرة الرئيسة للنص؟","النوم الكافي ضروري للتعلم","الامتحانات تسبب المرض","الهواتف مفيدة للطلاب","العطلة أهم من الدراسة");
+const done=()=>{clearInterval(iv);const n=Q.filter(q=>q.s.value===q.right).length;page("Natija: "+n+" / 35 ("+Math.round(n/35*100)+"%)");el("h3","Xatolar");Q.forEach((q,i)=>{if(q.s.value!==q.right)el("div",(i+1)+") ✅ "+q.right,"ar")});btn("Bosh sahifa",home)};
+btn("Yakunlash",()=>{if(Q.every(q=>q.s.value)||confirm("Bo'sh javoblar bor. Yakunlaysizmi?"))done()});timer(3600,done)}
+function writing(){page("الكتابة · Yozish (60 daqiqa)");const out=[];
+[["الجزء الأول: استعرت كتابا من صديقك فضاع منك. اكتب إليه رسالة تعتذر فيها، وتشرح كيف ضاع، وتقترح حلا. (حوالي 150 كلمة)",150],["الجزء الثاني: يرى بعض الناس أن العيش في القرية أفضل للأسرة، ويرى آخرون أن المدينة توفر فرصا أكبر. ناقش الرأيين وبين رأيك. (حوالي 250 كلمة)",250]].forEach(x=>{el("div",x[0],"ar");const a=el("textarea");a.rows=10;const c=el("p","0 / "+x[1]+" so'z");a.oninput=()=>c.textContent=(a.value.trim().match(/\S+/g)||[]).length+" / "+x[1]+" so'z";out.push(a)});
+btn("Javoblarni nusxalash (ustozga yuborish)",e=>{const t=out.map((a,i)=>"Topshiriq "+(i+1)+":\n"+a.value).join("\n\n");navigator.clipboard.writeText(t).then(()=>alert("Nusxalandi"),()=>alert("Matnni qo'lda belgilab nusxalang"))});
+el("p","Baholash: topshiriq bajarilishi, mantiqiy bog'lanish, lug'at, grammatika va imlo. AI baholash hali ulanmagan.");btn("Bosh sahifa",()=>{if(confirm("Matn o'chadi. Chiqasizmi?"))home()});timer(3600,()=>{out.forEach(a=>a.readOnly=true);alert("Vaqt tugadi")})}
+const S=[["1.1","ما أحب فصل من فصول السنة إليك؟ ولماذا؟",5,30],["1.2","كيف تقضي صباحك عادة؟",5,30],["1.3","متى زرت آخر مرة مكانا جديدا؟",5,30],["2.1","🏙️ مدينة مزدحمة  |  🏡 قرية هادئة\nماذا تتخيل في هاتين الصورتين؟",10,45],["2.2","ما مزايا الحياة في كل منهما وعيوبها؟",5,30],["2.3","أين تفضل أن يكبر الأطفال؟ ولماذا؟",5,30],["القسم الثاني","📚 شخص يدرس وحده ليلا\n1. كيف تتعامل مع ضغط الدراسة؟\n2. صف موقفا لم تستسلم فيه.\n3. ماذا يعلمنا الفشل؟",60,120],["القسم الثالث","ينبغي منع الهواتف في المدارس\nإيجابيات: زيادة التركيز · تقليل التنمر الإلكتروني · تقوية التواصل المباشر\nسلبيات: صعوبة الاتصال بالأهل · فقدان أداة تعليمية · عدم تعلم الاستخدام المسؤول",60,120]];
+function speaking(i){if(i>=S.length){page("Gapirish tugadi ✅");el("p","Ovozli yozuvingizni ustozga yuboring.");return btn("Bosh sahifa",home)}const s=S[i];page("المحادثة · "+s[0]);el("div",s[1],"ar").style.whiteSpace="pre-line";const m=el("h3","Tayyorlaning");timer(s[2],()=>{m.textContent="🎙️ Gapiring!";timer(s[3],()=>{m.textContent="To'xtang"})});btn("Keyingisi",()=>speaking(i+1))}
+function home(){page("🎓 CEFR Mock · 1-variant");el("p","Mashq imtihoni, rasmiy emas.");btn("📖 O'qish (35 savol)",reading);btn("✍️ Yozish",writing);btn("🗣️ Gapirish",()=>{page("Gapirish");el("p","Boshlashdan oldin telefoningizda ovoz yozishni yoqing.");btn("Boshlash",()=>speaking(0))});btn("🎧 Tinglash (audio tayyorlanmoqda)",()=>{}).disabled=true;btn("⬅️ Ilovaga qaytish",()=>location.href="index.html")}
+home();
+</script></body></html>
