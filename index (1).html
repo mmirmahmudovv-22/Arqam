@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arab tili darajasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:Georgia,serif;margin:0;padding:24px 16px;min-height:100vh;box-sizing:border-box;text-align:center;color:#f8ecc4;background:linear-gradient(-45deg,#0d0b07,#3a2a08,#0b2b22,#5c4310,#17120a);background-size:400% 400%;animation:bg 16s ease infinite}
+@keyframes bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){body{animation:none}}
+#app{max-width:480px;margin:auto;padding:20px 16px;border:1px solid #d4af37;border-radius:22px;background:rgba(12,10,6,.72);box-shadow:0 0 0 4px rgba(212,175,55,.14),0 18px 50px rgba(0,0,0,.55)}
+h2,h3{color:#f3d57c}
+button,input,select{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;font:600 17px Georgia,serif;border-radius:14px;border:1px solid #d4af37}
+button{background:linear-gradient(135deg,#8c6a1c,#f6df8e 45%,#c99f33);color:#1c1404}
+input,select{background:#17130a;color:#f8ecc4;font-weight:400}
+button:disabled{opacity:.4}
+button.ok{background:#3fbf6a;color:#fff;opacity:1}
+button.no{background:#d64545;color:#fff;opacity:1}
+.ar{font-size:44px;margin:16px 0;padding:12px;direction:rtl;color:#fff;border-bottom:1px solid #d4af37}
+.card{border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:12px;text-align:left}
+.err{color:#ff9d8f}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const app = document.getElementById("app");
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; app.appendChild(e); return e; }
+function btn(text, fn) { const b = el("button", text); b.onclick = fn; return b; }
+
+function quiz(list, done) {
+  let i = 0; const results = [];
+  function show() {
+    app.innerHTML = "";
+    const [q, ar, right, ...wrong] = list[i];
+    el("p", (i + 1) + " / " + list.length);
+    el("h3", q);
+    if (ar) el("div", ar, "ar");
+    const buttons = [right, ...wrong].sort(() => Math.random() - 0.5).map(o => {
+      const b = btn(o, () => {
+        buttons.forEach(x => { x.disabled = true; if (x.textContent === right) x.className = "ok"; });
+        if (o !== right) b.className = "no";
+        results.push(o === right);
+        setTimeout(() => { i++; i < list.length ? show() : done(results); }, 900);
+      });
+      return b;
+    });
+    if(list[i].length===5&&PT.some(p=>p[0]===q&&p[1]===ar&&p[2]===right)){btn("Bilmayman",()=>{results.push(false);i++;i<list.length?show():done(results);});}
+  }
+  show();
+}
+
+// ===== A0 kursi: 1-hafta =====
+const L=s=>s.split(";").map(x=>x.split("|"));
+const DAYS=[
+ L("ا|Alif|Tik chiziq, nuqtasiz. Cho'ziq \"aa\" tovushini bildirishda ishlatiladi.;ب|Bo|Tagida 1 nuqta. Ikki lab yopilib ochiladi.;ت|To|Ustida 2 nuqta. Til uchi yuqori old tishlar tubiga tegadi.;ث|Sa|Ustida 3 nuqta. Til uchi tishlar orasidan sal chiqadi.;ج|Jim|O'rtasida 1 nuqta. Til o'rtasi tanglayga tegadi."),
+ L("ح|Ha|Nuqtasiz. Bo'g'iz o'rtasidan siqilib chiqadi.;خ|Xo|Ustida 1 nuqta. Bo'g'izning og'izga yaqin qismidan chiqadi.;د|Dol|Nuqtasiz. Til uchi yuqori tishlar tubiga tegadi.;ذ|Zol|Ustida 1 nuqta. Til uchi tishlar orasidan sal chiqadi.;ر|Ro|Nuqtasiz. Til uchi milkka yaqin titraydi.;ز|Zay|Ustida 1 nuqta. Sirg'aluvchi jarangli \"z\"."),
+ L("س|Sin|Nuqtasiz, 3 tishcha. Ingichka \"s\".;ش|Shin|Ustida 3 nuqta. \"sh\" tovushi.;ص|Sod|Nuqtasiz. Yo'g'on \"s\".;ض|Dod|Ustida 1 nuqta. Til yoni yuqori jag' tishlariga tegadi.;ط|Toa (yo'g'on t)|Nuqtasiz. Yo'g'on \"t\".;ظ|Zoa (yo'g'on z)|Ustida 1 nuqta. Til uchi tishlar orasida, yo'g'on."),
+ L("ع|Ayn|Nuqtasiz. Bo'g'iz o'rtasidan chiqadi.;غ|G'oyn|Ustida 1 nuqta. \"g'\" ga yaqin.;ف|Fa|Ustida 1 nuqta. Pastki lab va yuqori tishlar.;ق|Qof|Ustida 2 nuqta. Til tubidan chiqadi.;ك|Kof|Til orqasidan, qofdan biroz oldinroqda."),
+ L("ل|Lom|Til uchi va yon qismi milkka tegadi.;م|Mim|Lablar yopiladi, ovoz burundan chiqadi.;ن|Nun|Ustida 1 nuqta. Til uchi milkda, ovoz burundan.;ه|Ha (yengil)|Bo'g'izning eng chuqur joyidan.;و|Vov|Lablar dumaloqlanadi.;ي|Yo|Tagida 2 nuqta. Til o'rtasidan.")
+];
+const ALL=DAYS.flat();
+const FORMS=L("ب|بـ|ـبـ|ـب;ج|جـ|ـجـ|ـج;س|سـ|ـسـ|ـس;ع|عـ|ـعـ|ـع;ف|فـ|ـفـ|ـف;ك|كـ|ـكـ|ـك;م|مـ|ـمـ|ـم;ه|هـ|ـهـ|ـه");
+const TITLES=["Harflar: ا – ج","Harflar: ح – ز","Harflar: س – ظ","Harflar: ع – ك","Harflar: ل – ي","Harflarning shakllari","Haftalik takrorlash va test"];
+const mix=a=>[...a].sort(()=>Math.random()-0.5);
+function letterQ(x){return ["Bu qaysi harf?",x[0],x[1],...mix(ALL.filter(y=>y!==x)).slice(0,2).map(y=>y[1])];}
+function formQ(f){const i=1+Math.floor(Math.random()*3);const n=["so'z boshida","so'z o'rtasida","so'z oxirida"];return [f[0]+" harfining "+n[i-1]+"gi shakli?","",f[i],...[1,2,3].filter(j=>j!==i).map(j=>f[j])];}
+function dayQuiz(d){if(d<5)return mix(DAYS[d]).map(letterQ);if(d===5)return mix(FORMS).map(formQ);return mix(ALL).slice(0,10).map(letterQ).concat(mix(FORMS).slice(0,5).map(formQ));}
+let a0=0;try{a0=Number(localStorage.getItem("arabA0"))||0;}catch(e){}
+function course(){app.innerHTML="";el("h2","A0: Fonetika");el("p","60 kun · kuniga 30 daqiqa");
+ TITLES.forEach((t,d)=>{const b=btn((d<a0?"✅ ":d===a0?"▶️ ":"🔒 ")+(d+1)+"-kun: "+t,()=>lesson(d));b.disabled=d>a0;});
+ btn("⬅️ Bosh sahifa",home);}
+function lesson(d){app.innerHTML="";el("h3",(d+1)+"-kun: "+TITLES[d]);
+ el("p","Reja: 5 daq takrorlash, 15 daq dars, 5 daq ovoz chiqarib mashq, 5 daq test.");
+ if(d<5)DAYS[d].forEach(x=>{el("div",x[0],"ar");el("p",x[1]+": "+x[2]);});
+ else if(d===5){el("p","Har qatorda: alohida, boshida, o'rtasida, oxirida (o'ngdan chapga).");FORMS.forEach(f=>el("div",f.join("   "),"ar"));}
+ else el("p","1–6-kunlarni takrorlang, keyin 15 savollik testni ishlang.");
+ btn("✅ Testni boshlash",()=>quiz(dayQuiz(d),r=>{const n=r.filter(Boolean).length,ok=n/r.length>=0.8;
+  if(ok&&d===a0){a0++;try{localStorage.setItem("arabA0",a0);}catch(e){}}
+  app.innerHTML="";el("h2","Natija: "+n+" / "+r.length);el("p",ok?"O'tdingiz! 🎉":"80% kerak. Darsni takrorlab, qayta urinib ko'ring.");btn("Davom etish",course);}));
+ btn("⬅️ Orqaga",course);window.scrollTo(0,0);}
+let user=null;try{user=JSON.parse(localStorage.getItem("arabUser"));}catch(e){}
+function field(label,type,attrs){const i=document.createElement(type==="select"?"select":"input");
+ if(type!=="select")i.type=type;else["Jinsingiz","Erkak","Ayol"].forEach((t,n)=>i.add(new Option(t,n?t:"")));
+ i.setAttribute("aria-label",label);if(type!=="select")i.placeholder=label;Object.assign(i,attrs||{});app.appendChild(i);return i;}
+function register(){app.innerHTML="";el("h2","✨ Xush kelibsiz");el("p","Boshlash uchun ro'yxatdan o'ting");
+ const f=field("Ism","text"),l=field("Familiya","text"),a=field("Yosh","number",{min:5,max:100}),t=field("Telefon: +998 90 123 45 67","tel"),g=field("Jins","select");
+ const err=el("p","","err");
+ btn("Ro'yxatdan o'tish",()=>{const d=t.value.replace(/\D/g,"");
+  if(!f.value.trim()||!l.value.trim())err.textContent="Ism va familiyani yozing.";
+  else if(!(+a.value>=5&&+a.value<=100))err.textContent="Yoshni to'g'ri yozing.";
+  else if(d.length<9||d.length>15)err.textContent="Telefon raqamini to'g'ri yozing.";
+  else if(!g.value)err.textContent="Jinsni tanlang.";
+  else{user={ism:f.value.trim(),familiya:l.value.trim(),yosh:+a.value,tel:t.value.trim(),jins:g.value};
+   try{localStorage.setItem("arabUser",JSON.stringify(user));}catch(e){}placeIntro();}});
+ el("p","Ma'lumotlar faqat shu qurilmada saqlanadi.");}
+function intro(){app.innerHTML="";el("h2","Tanishing, "+user.ism+"!");el("p","Darsliklar bosqichma-bosqich ochiladi:");
+ [["A0","Fonetika: harflar, harakatlar, mahraj, sifat. 60 kun"],["A1","Boshlang'ich grammatika va sodda gaplar"],["A2","Kundalik muloqot va sodda matnlar"],["B1","Murakkabroq grammatika va suhbat"],["B2","Akademik matnlar va tinglash"],["C1","Murakkab matnlar va yuqori daraja"]].forEach(x=>el("p",x[0]+" — "+x[1],"card"));
+ el("p","Har kuni 30 daqiqa. Testdan 80% olsangiz, keyingi dars ochiladi.");btn("Darslarni boshlash",home);}
+function home(){if(!user)return register();if(!user.daraja)return placeIntro();app.innerHTML="";el("h2","Assalomu alaykum, "+user.ism+"!");el("p","Darajangiz: "+user.daraja);btn("📝 Imtihonni qayta topshirish",placeIntro);
+ btn("▶️ A0: Fonetika",course);["A1","A2","B1","B2","C1"].forEach(n=>btn("🔒 "+n+" (tez orada)",()=>{}).disabled=true);
+ btn("📖 Darsliklar bilan tanishish",intro);}
+
+// ===== A0: 8–60-kunlar =====
+const A={};
+function D(n,t,info,qs){A[n]={t,info:info.split(";"),qs:qs.split(";").map(x=>x.split("~"))};}
+D(8,"Qo'l beradigan harflar","28 harfdan 22 tasi o'zidan keyingi harfga ulanadi;Masalan: ب ت س ع م;بَ + تَ = بَتَ","Qaysi harf keyingisiga ulanadi?~~ب~د~و;Qaysi harf keyingisiga ulanadi?~~س~ر~ا;Nechta harf ikki tomonga ulanadi?~~22~6~28;Qaysi harf keyingisiga ulanadi?~~م~ز~ذ");
+D(9,"Qo'l bermaydigan harflar","6 ta harf keyingisiga ulanmaydi: ا د ذ ر ز و;Ular oldingi harfga ulanadi;Misol: دَرَسَ (o'qidi)","Qaysi harf keyingisiga ulanmaydi?~~ر~ب~س;Qaysi harf keyingisiga ulanmaydi?~~و~ي~ن;Bunday harflar nechta?~~6~4~10;Qaysi harf keyingisiga ulanmaydi?~~ذ~ث~ف");
+D(10,"Fatha","Harf ustidagi qiya chiziqcha: بَ;Qisqa \"a\" tovushi;Yo'g'on harflarda \"o\" ga moyil eshitiladi: صَ","O'qing~بَ~ba~bi~bu;O'qing~تَ~ta~ti~tu;Fatha qayerga qo'yiladi?~~Harf ustiga~Harf ostiga~Harf ichiga;O'qing~مَ~ma~mi~mu");
+D(11,"Kasra","Harf ostidagi qiya chiziqcha: بِ;Qisqa \"i\" tovushi","O'qing~بِ~bi~ba~bu;O'qing~سِ~si~sa~su;Kasra qayerga qo'yiladi?~~Harf ostiga~Harf ustiga~Harf oldiga;O'qing~لِ~li~la~lu");
+D(12,"Damma","Harf ustidagi kichik vov shakli: بُ;Qisqa \"u\" tovushi, lablar dumaloqlanadi","O'qing~بُ~bu~ba~bi;O'qing~كُ~ku~ka~ki;Dammada lablar qanday?~~Dumaloq~Yopiq~Yoyilgan;O'qing~نُ~nu~na~ni");
+D(13,"Sukun","Harf ustidagi kichik doira: بْ;Harf unlisiz o'qiladi;Misol: مِنْ (min)","O'qing~مِنْ~min~mana~munu;O'qing~قُلْ~qul~qala~quli;Sukun nimani bildiradi?~~Unli yo'qligini~Cho'ziqlikni~Ikkilanishni;O'qing~هَلْ~hal~hala~hil");
+D(15,"Tanvin","So'z oxiridagi qo'sh harakat: ـً ـٍ ـٌ;O'qilishi: an, in, un","O'qing~بٌ~bun~ban~bin;O'qing~بٍ~bin~bun~ban;O'qing~بًا~ban~bin~bun;Tanvin qayerda keladi?~~So'z oxirida~So'z boshida~Faqat o'rtada");
+D(16,"Tashdid","Belgisi: ـّ;Harf ikkilanadi: رَبَطَ va رَتَّبَ ni solishtiring;Misol: مُعَلِّم (o'qituvchi)","Tashdid nima qiladi?~~Harfni ikkilaydi~Unlini yo'qotadi~Harfni o'qitmaydi;O'qing~أُمّ~umm~um~uma;Qaysi so'zda tashdid bor?~~سُلَّم~سَلَم~سِلْم;O'qing~جَدّ~jadd~jad~jada");
+D(17,"Cho'ziq unlilar: alif","Fathadan keyin alif: cho'ziq \"aa\";Misol: بَاب (eshik);2 harakat miqdorida cho'ziladi","O'qing~بَا~baa~ba~bii;\"aa\" ni qaysi harf cho'zadi?~~ا~و~ي;Qaysi so'zda cho'ziq \"aa\" bor?~~نَار~نَصَرَ~مِنْ;Necha harakat cho'ziladi?~~2~1~8");
+D(18,"Cho'ziq unlilar: vov va yo","Dammadan keyin sukunli vov: \"uu\" (نُور);Kasradan keyin sukunli yo: \"ii\" (فِيل)","O'qing~نُو~nuu~naa~nii;O'qing~فِي~fii~fuu~faa;\"uu\" uchun qaysi harf?~~و~ي~ا;\"ii\" uchun qaysi harakat oldin keladi?~~Kasra~Damma~Fatha");
+D(19,"Ta marbuta va alif maqsura","ة so'z oxirida keladi; to'xtaganda \"h\", ulaganda \"t\";ى so'z oxirida cho'ziq \"aa\" o'qiladi: عَلَى","Qaysi biri ta marbuta?~~ة~ت~ه;To'xtaganda ة qanday o'qiladi?~~h~t~n;O'qing~عَلَى~'alaa~'alii~'aluu;Qaysi biri alif maqsura?~~ى~ي~ا");
+D(20,"O'qish mashqi","كَتَبَ (kataba) yozdi;قَلَم (qalam);كِتَاب (kitaab);بَيْت (bayt) uy","O'qing~كَتَبَ~kataba~kutiba~kitaab;O'qing~قَلَمٌ~qalamun~qalamin~qilmun;O'qing~كِتَابٌ~kitaabun~kaatibun~kutubun;O'qing~بَيْتٌ~baytun~biitun~baatun");
+D(22,"Vasliy hamza","So'z bilan boshlaganda o'qiladi, oldingi so'zga ulaganda tushib qoladi;Ko'rinishi ko'pincha oddiy alif: ا","Vasliy hamza ulab o'qilganda?~~Tushib qoladi~Cho'ziladi~Ikkilanadi;Qaysi so'zda vasliy hamza?~~اِسْم~أَب~أُمّ;Boshlab o'qiganda u?~~O'qiladi~O'qilmaydi~\"v\" bo'ladi;وَ + اسْم qanday o'qiladi?~~wasm~wa-ism~wiism");
+D(23,"Vasliy hamza qayerda keladi","ال artiklida: الْبَيْت;Ayrim ismlarda: اِبْن، اِسْم;Ayrim buyruq fe'llarida: اُكْتُبْ","Qaysi birida vasliy hamza?~~الْبَاب~أَكَلَ~إِلَى;O'qing~اُكْتُبْ~uktub~aktub~katab;Artikldagi hamza turi?~~Vasliy~Qat'iy~Hamza yo'q;Qaysi ismda vasliy hamza?~~اِبْن~أُخْت~أَسَد");
+D(24,"Qat'iy hamza","Doim o'qiladi: boshlaganda ham, ulaganda ham;Yozilishi: أ إ","Qat'iy hamza ulaganda?~~O'qiladi~Tushadi~Cho'ziladi;Qaysi so'zda qat'iy hamza?~~أَسَد~اسْم~الْقَلَم;Kasrali qat'iy hamza yozilishi?~~إ~أ~ا;Qaysi biri qat'iy hamzali?~~أُمّ~ابْن~الْيَوْم");
+D(25,"Qat'iy hamza shakllari","Yakka: ء (مَاء);Alifda: أ (سَأَلَ);Vovda: ؤ (سُؤَال);Yo kursisida: ئ (بِئْر)","سُؤَال da hamza nimaning ustida?~~Vov~Alif~Yo;بِئْر da hamza kursisi?~~Yo~Vov~Alif;مَاء da hamza?~~Yakka~Alifda~Vovda;سَأَلَ da hamza kursisi?~~Alif~Vov~Yo");
+D(26,"Shamsiy harflar","14 ta: ت ث د ذ ر ز س ش ص ض ط ظ ل ن;ال dagi lom o'qilmaydi, keyingi harf ikkilanadi: الشَّمْس (ash-shams)","O'qing~الشَّمْس~ash-shams~al-shams~alsham;Qaysi biri shamsiy?~~ن~ق~ب;Shamsiy harflar nechta?~~14~10~28;O'qing~النُّور~an-nuur~al-nuur~alnur");
+D(27,"Qamariy harflar","Qolgan 14 harf;Lom aniq o'qiladi: الْقَمَر (al-qamar)","O'qing~الْقَمَر~al-qamar~aq-qamar~a-qamar;Qaysi biri qamariy?~~ب~ش~ت;Qamariy harfda lom?~~O'qiladi~O'qilmaydi~Cho'ziladi;O'qing~الْبَيْت~al-bayt~ab-bayt~a-bayt");
+D(29,"Mahraj nima","Mahraj: tovush chiqadigan o'rin;Asosiy hududlar: og'iz-tomoq bo'shlig'i, bo'g'iz, til, lablar, dimog';Mahrajni topish: harfni sukun bilan, oldiga hamza qo'yib ayting: أَبْ","Mahraj nima?~~Tovush chiqish o'rni~Harakat turi~Yozuv shakli;أَبْ da tovush qayerda to'xtaydi?~~Lablarda~Bo'g'izda~Dimog'da;Asosiy hududlar nechta?~~5~2~28;Mahrajni topishda harf qanday aytiladi?~~Sukun bilan~Tanvin bilan~Cho'zib");
+D(30,"Javf (bo'shliq)","Og'iz va tomoq bo'shlig'i;Uchta cho'ziq tovush chiqadi: ا، و، ي","Javfdan qanday tovushlar chiqadi?~~Cho'ziq unlilar~Lab tovushlari~Bo'g'iz undoshlari;Qaysi so'zda javf tovushi bor?~~بَاب~مِنْ~هَلْ;Ular nechta?~~3~6~2;نُور dagi cho'ziq tovush harfi?~~و~ن~ر");
+D(31,"Bo'g'iz: eng chuqur va o'rta qism","Eng chuqur qism: ء ه;O'rta qism: ع ح","ه qayerdan?~~Bo'g'iz chuquridan~Lablardan~Til uchidan;ع qayerdan?~~Bo'g'iz o'rtasidan~Bo'g'iz og'zidan~Dimog'dan;ح bilan bir mahrajli harf?~~ع~خ~ه;ء bilan bir mahrajli harf?~~ه~ح~غ");
+D(32,"Bo'g'iz: og'izga yaqin qism","غ va خ;Bo'g'izning jami 6 harfi: ء ه ع ح غ خ","Og'izga eng yaqin bo'g'iz harflari?~~غ خ~ء ه~ع ح;Bo'g'iz harflari nechta?~~6~3~4;Qaysi biri bo'g'iz harfi emas?~~ك~خ~ع;خ qaysi harf bilan bir mahrajli?~~غ~ح~ق");
+D(33,"Til orqasi: qof","ق: tilning eng orqa qismi yumshoq tanglayga tegadi;Yo'g'on tovush","ق qayerdan?~~Tilning eng orqasidan~Til uchidan~Lablardan;ق qanday eshitiladi?~~Yo'g'on~Ingichka~Burundan;Qaysi harf qof?~~ق~ف~ك;ق tanglayning qaysi qismiga tegadi?~~Yumshoq~Old~Tegmaydi");
+D(34,"Til orqasi: kof","ك: qofdan biroz oldinroqda;Ingichka tovush;قَلْب (yurak) va كَلْب (it) ni farqlang","ك qofga nisbatan qayerda?~~Oldinroqda~Orqaroqda~Lablarda;ك qanday?~~Ingichka~Yo'g'on~Cho'ziq;\"Yurak\" qaysi?~~قَلْب~كَلْب~لُبّ;Qaysi biri ingichka?~~ك~ق~ط");
+D(36,"Til o'rtasi","ج ش ي (undosh yo);Til o'rtasi qattiq tanglayga yaqinlashadi","Qaysi harf til o'rtasidan?~~ش~س~ف;Til o'rtasi harflari?~~ج ش ي~ق ك ل~ت د ط;ج qayerdan?~~Til o'rtasidan~Bo'g'izdan~Lablardan;Qaysi biri til o'rtasidan emas?~~ز~ج~ي");
+D(37,"Til yoni: dod va lom","ض: til yoni yuqori jag' tishlariga tegadi;ل: til yonining oldi va uchi yuqori milkka tegadi","Til yoni yuqori tishlarga: qaysi harf?~~ض~د~ظ;ل qayerga tegadi?~~Yuqori milkka~Pastki labga~Yumshoq tanglayga;Dod qaysi?~~ض~ص~ظ;ض ning mahraji?~~Til yoni~Lab~Bo'g'iz");
+D(38,"Til uchi: nun, ro, to guruhi","ن va ر: til uchi milkda, biri biriga yaqin o'rin;ط د ت: til uchi yuqori old tishlar tubida","ط bilan bir mahrajli?~~د~ذ~ز;ت qayerdan?~~Til uchi va tishlar tubi~Til orqasi~Lablar;Qaysi guruh bir mahrajli?~~ط د ت~ط ق ك~ت ث ب;ن da til qayerda?~~Milkda~Yumshoq tanglayda~Pastki labda");
+D(39,"Til uchi: sirg'aluvchilar va tishlararo","ص س ز: til uchi pastki old tishlarga yaqin;ظ ذ ث: til uchi yuqori old tishlar uchiga tegadi","س bilan bir mahrajli?~~ز~ث~ش;ث bilan bir mahrajli?~~ذ~س~ت;Til uchi ko'rinadigan harf?~~ظ~ص~د;ص qaysi guruhda?~~ص س ز~ظ ذ ث~ط د ت");
+D(40,"Lab harflari","ف: pastki labning ichi va yuqori old tishlar;ب م: lablar yopiladi;و (undosh): lablar dumaloqlanadi","ف qanday chiqadi?~~Pastki lab va yuqori tish~Ikki lab yopilib~Til uchi bilan;Lablar yopiladigan harf?~~م~و~ف;و da lablar?~~Dumaloq~Yopiq~Tekis;Lab harflari?~~ف ب م و~ق ك ج ش~ء ه ع ح");
+D(41,"Dimog' (burun bo'shlig'i)","Dimog'dan g'unna (burun ohangi) chiqadi;Asosan ن va م da seziladi;Burunni qisib aytsangiz, farqni sezasiz","G'unna qayerdan?~~Dimog'dan~Bo'g'izdan~Lablardan;G'unna qaysi harflarda?~~ن م~ب ت~س ش;Burun qisilsa g'unna?~~O'zgaradi~Kuchayadi~O'zgarmaydi;Qaysi harfda g'unna bor?~~م~د~ك");
+D(43,"Sifat nima","Sifat: tovushning aytilish xususiyati;Bir mahrajli harflarni farqlashga yordam beradi;Ziddi bor va ziddi yo'q sifatlarga bo'linadi","Sifat nima?~~Tovush xususiyati~Chiqish o'rni~Harf shakli;Sifat nimaga yordam beradi?~~Harflarni farqlashga~Yozishga~Sanashga;Sifatlar qanday bo'linadi?~~Ziddi bor va yo'q~Uzun va qisqa~Katta va kichik;Chiqish o'rni nima deyiladi?~~Mahraj~Sifat~Harakat");
+D(44,"Hams va jahr","Hams: nafas oqadi. Harflari: ف ح ث ه ش خ ص س ك ت;Jahr: nafas oqimi to'siladi. Qolgan harflar","Hams nima?~~Nafas oqishi~Ovoz titrashi~Cho'zilish;Qaysi biri hams harfi?~~س~ب~ق;Qaysi biri jahr harfi?~~د~ت~ف;Hamsning ziddi?~~Jahr~Rixva~Safir");
+D(45,"Shidda va rixva","Shidda: tovush oqimi to'xtaydi: ء ج د ق ط ب ك ت;Rixva: tovush oqadi;O'rtacha (tavassut): ل ن ع م ر","Qaysi biri shidda harfi?~~ب~س~ف;Qaysi biri rixva?~~ش~د~ق;Qaysi biri o'rtacha?~~ل~ك~ز;Shiddada tovush?~~To'xtaydi~Oqadi~Takrorlanadi");
+D(46,"Isti'lo va istifol","Isti'lo: til orqasi ko'tariladi, yo'g'on: خ ص ض غ ط ق ظ;Istifol: til pastda, ingichka","Qaysi biri isti'lo harfi?~~ق~ك~س;Isti'lo harflari nechta?~~7~4~10;Istifol harfi?~~ت~ط~ص;Isti'loda til orqasi?~~Ko'tariladi~Pasayadi~Titraydi");
+D(47,"Itboq va infitoh","Itboq: til tanglayga qoplanganday yaqinlashadi: ص ض ط ظ;Infitoh: til bilan tanglay orasi ochiq","Qaysi biri itboq harfi?~~ط~ق~ت;Itboq harflari nechta?~~4~7~2;Infitoh harfi?~~س~ص~ض;Itboqning ziddi?~~Infitoh~Istifol~Ismot");
+D(48,"Izloq va ismot","Izloq: til uchi yoki labdan yengil chiqadi: ف ر م ن ل ب;Ismot: qolgan harflar","Qaysi biri izloq harfi?~~م~ح~ق;Izloq harflari nechta?~~6~4~14;Ismot harfi?~~ع~ب~ل;Izloqning ziddi?~~Ismot~Jahr~Hams");
+D(50,"Safir","Hushtaksimon ovoz;Harflari: ص ز س","Qaysi biri safir harfi?~~ز~ذ~ث;Safir nima?~~Hushtaksimon ovoz~Titrash~Yumshoqlik;Safir harflari nechta?~~3~5~1;Safir harfi emas?~~ش~س~ص");
+D(51,"Qalqala","Sukunli holatda tovush sapchib eshitiladi;Harflari: ق ط ب ج د","Qaysi biri qalqala harfi?~~ط~ت~ك;Qalqala harflari nechta?~~5~3~7;Qalqala qachon seziladi?~~Sukunda~Cho'ziqda~Tanvinda;Qalqala harfi?~~ج~ش~س");
+D(52,"Lin","Fathadan keyin sukunli و yoki ي yumshoq aytiladi;Misol: بَيْت، يَوْم","Qaysi so'zda lin bor?~~يَوْم~نُور~فِيل;Lin harflari?~~و ي~ا ه~ل ر;Lin oldidan qaysi harakat?~~Fatha~Kasra~Damma;Qaysi so'zda lin bor?~~بَيْت~بَاب~مِنْ");
+D(53,"Inhirof va takrir","Inhirof: tovushning og'ishi: ل ر;Takrir: ر da til uchi titrashga moyil. Ortiqcha takrorlamang","Inhirof harflari?~~ل ر~م ن~س ز;Takrir qaysi harfda?~~ر~ل~د;ر ni aytganda?~~Ortiqcha takrorlanmaydi~Uzoq titratiladi~O'qilmaydi;Inhirof nima?~~Tovush og'ishi~Hushtak~Sapchish");
+D(54,"Tafashshiy va istitola","Tafashshiy: havo og'izda yoyiladi: ش;Istitola: mahraj til yoni bo'ylab cho'ziladi: ض","Tafashshiy harfi?~~ش~س~ص;Istitola harfi?~~ض~ظ~د;Tafashshiy nima?~~Havoning yoyilishi~Sapchish~Titrash;Istitola qaysi qism bo'ylab?~~Til yoni~Lablar~Bo'g'iz");
+D(55,"Yo'g'on ro","Fathali yoki dammali ر yo'g'on: رَأْس، رُمَّان;Oldida fatha yoki damma bo'lgan sukunli ر ham yo'g'on","Qaysi so'zda ro yo'g'on?~~رَأْس~رِجْل~رِيح;Dammali ro?~~Yo'g'on~Ingichka~O'qilmaydi;Fathadan keyingi sukunli ro?~~Yo'g'on~Ingichka~Cho'ziq;Qaysi so'zda ro yo'g'on?~~رُمَّان~رِيشَة~فِرْقَة قَبْلَهَا كَسْرَة emas");
+D(57,"Ingichka ro","Kasrali ر ingichka: رِجْل;Asliy kasradan keyingi sukunli ر ko'pincha ingichka: فِرْعُون emas, مِرْفَق;Keyin shu so'zda yo'g'on harf kelsa, qoida o'zgaradi","Kasrali ro?~~Ingichka~Yo'g'on~O'qilmaydi;Qaysi so'zda ro ingichka?~~رِجْل~رَجُل~رُمْح;مِرْفَق da ro?~~Ingichka~Yo'g'on~Cho'ziq;Qaysi so'zda ro ingichka?~~رِيح~رَمْل~رُوح");
+D(58,"O'xshash tovushlar","س ingichka, ص yo'g'on;ت ingichka, ط yo'g'on;ذ ingichka, ظ yo'g'on;ك ingichka, ق yo'g'on;ه bo'g'iz chuquridan, ح o'rtasidan","\"Yoz\" (fasl) so'zi: صَيْف. Birinchi harf?~~Yo'g'on sod~Ingichka sin~Shin;Qaysi biri yo'g'on?~~ط~ت~د;\"Anjir\" تِين dagi birinchi harf?~~Ingichka~Yo'g'on~Tishlararo;Qaysi biri bo'g'iz o'rtasidan?~~ح~ه~خ");
+// tozalash
+A[55].qs[3]=["Qaysi so'zda ro yo'g'on?","","رُوح","رِيح","رِجْل"];
+A[57].info[1]="Asliy kasradan keyingi sukunli ر ko'pincha ingichka: مِرْفَق";
+const toQ=x=>[x[0],x[1]||"",x[2],x[3],x[4]];
+const allQ=(a,b)=>Object.keys(A).filter(n=>n>=a&&n<=b).flatMap(n=>A[n].qs.map(toQ));
+for(let n=8;n<=60;n++)TITLES[n-1]=A[n]?A[n].t:n===60?"A0 yakuniy imtihoni":n===59?"Umumiy takrorlash":"Haftalik takrorlash va test";
+const week1=dayQuiz;
+dayQuiz=function(d){const n=d+1;if(n<=7)return week1(d);if(A[n])return A[n].qs.map(toQ);
+ if(n===60)return mix(allQ(8,58)).slice(0,32).concat(mix(ALL).slice(0,8).map(letterQ));
+ if(n===59)return mix(allQ(8,58)).slice(0,20);return mix(allQ(n-6,n-1)).slice(0,15);};
+const week1Lesson=lesson;
+lesson=function(d){const n=d+1;if(n<=7)return week1Lesson(d);app.innerHTML="";el("h3",n+"-kun: "+TITLES[d]);
+ el("p","30 daqiqa: takrorlash, dars, ovoz chiqarib mashq, test.");
+ if(A[n])A[n].info.forEach(x=>el("p",x,"card"));else el("p",n===60?"40 savol. O'tish uchun 80%.":"Oldingi darslarni takrorlang, keyin testni ishlang.");
+ btn("✅ Testni boshlash",()=>quiz(dayQuiz(d),r=>{const k=r.filter(Boolean).length,ok=k/r.length>=0.8;
+  if(ok&&d===a0){a0++;try{localStorage.setItem("arabA0",a0);}catch(e){}}
+  app.innerHTML="";el("h2","Natija: "+k+" / "+r.length);el("p",ok?(n===60?"🎓 Tabriklaymiz, A0 tugadi!":"O'tdingiz! 🎉"):"80% kerak. Qayta urinib ko'ring.");btn("Davom etish",course);}));
+ btn("⬅️ Orqaga",course);window.scrollTo(0,0);};
+// ===== Daraja aniqlash imtihoni =====
+const LV=["A0","A1","A2","B1","B2","C1"];
+const PT=`Bu qaysi harf?~ب~Bo~To~Nun
+O'qing~بِ~bi~ba~bu
+Qaysi so'zda tashdid bor?~~سُلَّم~سَلَم~سِلْم
+O'qing~الشَّمْس~ash-shams~al-shams~a-sham
+Tarjimasi?~هٰذَا كِتَابٌ~Bu kitob~U qalam~Bu uy
+"Talaba qiz" qaysi?~~طَالِبَةٌ~طَالِبٌ~طُلَّابٌ
+Ma'nosi?~أَيْنَ~Qayerda~Qachon~Kim
+Mosini tanlang~الْقَلَمُ ... الْحَقِيبَةِ~فِي~هَلْ~مَنْ
+Tarjimasi?~ذَهَبْتُ أَمْسِ~Kecha bordim~Ertaga boraman~Hozir ketyapman
+"Kitoblar" qaysi?~~كُتُبٌ~كَاتِبٌ~مَكْتَبٌ
+Mosini tanlang~أُرِيدُ أَنْ ... الْمَاءَ~أَشْرَبَ~شَرِبْتُ~شُرْبٌ
+Mosini tanlang~هِيَ ... الدَّرْسَ~تَكْتُبُ~يَكْتُبُ~أَكْتُبُ
+Mosini tanlang~كَانَ الْجَوُّ ...~جَمِيلًا~جَمِيلٌ~جَمِيلٍ
+Qaysi gap to'g'ri?~~إِنَّ الطَّالِبَ مُجْتَهِدٌ~إِنَّ الطَّالِبُ مُجْتَهِدًا~إِنَّ الطَّالِبِ مُجْتَهِدٍ
+Mosini tanlang~لَمْ ... الرِّسَالَةَ~يَكْتُبْ~يَكْتُبُ~كَتَبَ
+Mosini tanlang~رَأَيْتُ ...~طَالِبَيْنِ~طَالِبَانِ~طَالِبَانُ
+Majhul nisbat qaysi?~~كُتِبَ الدَّرْسُ~كَتَبَ الدَّرْسَ~يَكْتُبُ الدَّرْسَ
+"Hol" qaysi so'z?~جَاءَ الْوَلَدُ ضَاحِكًا~ضَاحِكًا~الْوَلَدُ~جَاءَ
+Mosini tanlang~حَضَرَ الطُّلَّابُ إِلَّا ...~طَالِبًا~طَالِبٍ~طَالِبِينَ
+Qaysi biri to'g'ri?~~ثَلَاثَةُ كُتُبٍ~ثَلَاثُ كُتُبٍ~ثَلَاثَةُ كِتَابٌ
+Ma'nosi?~عَلَى الرَّغْمِ مِنْ~...ga qaramay~...tufayli~...dan keyin
+Ma'nosi?~مَا إِنْ وَصَلَ حَتَّى نَامَ~Yetib kelishi bilanoq uxladi~Yetib kelmasdan uxladi~Uxlaguncha yetib keldi
+"Tamyiz" qaysi so'z?~ازْدَادَ الطَّالِبُ عِلْمًا~عِلْمًا~الطَّالِبُ~ازْدَادَ
+Ma'nosi?~لَوْلَا الْمَطَرُ لَخَرَجْنَا~Yomg'ir bo'lmaganda chiqardik~Yomg'ir yog'sa chiqamiz~Yomg'irdan keyin chiqdik`.split("\n").map(x=>x.split("~"));
+function setLevel(l){user.daraja=l;try{localStorage.setItem("arabUser",JSON.stringify(user));}catch(e){}}
+function placeIntro(){app.innerHTML="";el("h2","📝 Daraja aniqlash");el("p","Savollar A0 dan C1 gacha qiyinlashib boradi. Bilmasangiz, taxmin qilmasdan \"Bilmayman\" ni bosing.");
+ btn("Imtihonni boshlash",()=>level(0));btn("Men noldan boshlayman",()=>{setLevel("A0");intro();});}
+function level(n){quiz(PT.slice(n*4,n*4+4),r=>{if(r.filter(Boolean).length>=3&&n<5)return level(n+1);
+ setLevel(LV[n]);app.innerHTML="";el("h2","Sizning darajangiz: "+LV[n]);
+ el("p",n===0?"A0: Fonetika kursidan boshlaysiz.":LV[n]+" darslari tez orada qo'shiladi. Hozircha A0 ni takrorlashingiz mumkin.","card");
+ el("p","Bu taxminiy natija: tinglash, yozish va gapirish tekshirilmadi.");btn("Darsliklar bilan tanishish",intro);});}
+home();
+</script>
+</body>
+</html>
