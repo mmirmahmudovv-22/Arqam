@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arab tili darajasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:sans-serif;margin:0;padding:24px 16px;min-height:100vh;box-sizing:border-box;text-align:center;background:#0b3d2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='.16'%3E%3Cpath d='M15 15h30v30H15z'/%3E%3Cpath d='M30 9l21 21-21 21L9 30z'/%3E%3C/g%3E%3C/svg%3E");color:#f7f0da}
+#app{max-width:480px;margin:auto;background:#0f4a38;border:2px solid #d4af37;border-radius:20px;padding:18px 16px}
+h2,h3{color:#f1d27a}
+button{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;font-size:17px;border:1px solid #d4af37;border-radius:14px;background:#f7f0da;color:#0b3d2e;font-weight:600}
+button:disabled{opacity:.45}
+button.ok{background:#3fbf6a;color:#fff;opacity:1}
+button.no{background:#d64545;color:#fff;opacity:1}
+.ar{font-size:46px;margin:18px 0;padding:14px;direction:rtl;color:#fff;border-top:1px solid #d4af37;border-bottom:1px solid #d4af37}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const NAMES = ["1-daraja: Harflar", "2-daraja: So'zlar", "3-daraja: Iboralar", "4-daraja: Grammatika"];
+
+// Har bir savol: [savol, arabcha, TO'G'RI javob, xato, xato]
+// PLACEMENT: boshlang'ich daraja testi (har darajadan 3 ta)
+const PLACEMENT = [
+ [["Bu qaysi harf?","ب","Bo","To","Nun"],["Bu qaysi harf?","م","Mim","Lom","Kof"],["Bu qaysi harf?","س","Sin","Shin","Sod"]],
+ [["Tarjimasi?","كِتَابٌ","Kitob","Qalam","Eshik"],["Tarjimasi?","بَيْتٌ","Uy","Maktab","Daraxt"],["Tarjimasi?","مَاءٌ","Suv","Non","Sut"]],
+ [["Ma'nosi?","صَبَاحُ الْخَيْرِ","Xayrli tong","Xayrli tun","Xayr"],["Ma'nosi?","مَا اسْمُكَ؟","Isming nima?","Qayerdansan?","Yoshing nechada?"],["Ma'nosi?","أَنَا طَالِبٌ","Men talabaman","Sen talabasan","U talaba"]],
+ [["\"Kitoblar\" qaysi?","","كُتُبٌ","كَاتِبٌ","مَكْتَبٌ"],["Bo'sh joyga mosini tanlang","هِيَ ... الدَّرْسَ","تَكْتُبُ","يَكْتُبُ","أَكْتُبُ"],["Bo'sh joyga mosini tanlang","ذَهَبْتُ إِلَى ...","الْمَدْرَسَةِ","الْمَدْرَسَةُ","الْمَدْرَسَةَ"]]
+];
+
+// LEVELS: har bir daraja testi
+const LEVELS = [
+ [["Bu qaysi harf?","ا","Alif","Lom","Vov"],["Bu qaysi harf?","ت","To","Bo","Sa"],["Bu qaysi harf?","ج","Jim","Xo","Ho"],["Bu qaysi harf?","ر","Ro","Zay","Dol"],["Bu qaysi harf?","ن","Nun","Bo","Yo"]],
+ [["Tarjimasi?","قَلَمٌ","Qalam","Daftar","Kitob"],["Tarjimasi?","بَابٌ","Eshik","Deraza","Devor"],["Tarjimasi?","شَمْسٌ","Quyosh","Oy","Yulduz"],["Tarjimasi?","أُمٌّ","Ona","Ota","Opa"],["Tarjimasi?","خُبْزٌ","Non","Go'sht","Suv"]],
+ [["Ma'nosi?","شُكْرًا","Rahmat","Kechirasiz","Marhamat"],["Ma'nosi?","كَيْفَ حَالُكَ؟","Ahvoling qalay?","Isming nima?","Qayerdasan?"],["Ma'nosi?","مَعَ السَّلَامَةِ","Xayr, sog' bo'ling","Xush kelibsiz","Xayrli tong"],["Ma'nosi?","مِنْ أَيْنَ أَنْتَ؟","Qayerdansan?","Qayerga ketyapsan?","Sen kimsan?"],["Ma'nosi?","هٰذَا بَيْتِي","Bu mening uyim","Bu sening uying","U uyda"]],
+ [["\"Qalamlar\" qaysi?","","أَقْلَامٌ","قَلَمَانِ","قَلَمٌ"],["\"Ikkita kitob\" qaysi?","","كِتَابَانِ","كُتُبٌ","كِتَابٌ"],["Mosini tanlang","هُوَ ... الْقُرْآنَ","يَقْرَأُ","تَقْرَأُ","أَقْرَأُ"],["Mosini tanlang","... طَالِبَةٌ","هِيَ","هُوَ","هُمْ"],["Mosini tanlang","الْقَلَمُ فِي ...","الْحَقِيبَةِ","الْحَقِيبَةُ","الْحَقِيبَةَ"]]
+];
+
+let saved = null;
+try { const v = localStorage.getItem("arabLevel"); if (v !== null) saved = Number(v); } catch (e) {}
+function save(n) { saved = n; try { localStorage.setItem("arabLevel", n); } catch (e) {} }
+
+const app = document.getElementById("app");
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; app.appendChild(e); return e; }
+function btn(text, fn) { const b = el("button", text); b.onclick = fn; return b; }
+
+function home() {
+  app.innerHTML = "";
+  el("h2", "Arab tili 📚");
+  if (saved === null) {
+    el("p", "Avval darajangizni aniqlaymiz. 12 ta savol.");
+    btn("Daraja testini boshlash", placement);
+    return;
+  }
+  el("p", saved >= LEVELS.length ? "Barcha darajalardan o'tdingiz! 🎉" : "Sizning darajangiz: " + NAMES[saved]);
+  NAMES.forEach((name, i) => {
+    const b = btn((i < saved ? "✅ " : i === saved ? "▶️ " : "🔒 ") + name, () => levelTest(i));
+    b.disabled = i > saved;
+  });
+  btn("Daraja testini qayta topshirish", placement);
+}
+
+function quiz(list, done) {
+  let i = 0; const results = [];
+  function show() {
+    app.innerHTML = "";
+    const [q, ar, right, ...wrong] = list[i];
+    el("p", (i + 1) + " / " + list.length);
+    el("h3", q);
+    if (ar) el("div", ar, "ar");
+    const buttons = [right, ...wrong].sort(() => Math.random() - 0.5).map(o => {
+      const b = btn(o, () => {
+        buttons.forEach(x => { x.disabled = true; if (x.textContent === right) x.className = "ok"; });
+        if (o !== right) b.className = "no";
+        results.push(o === right);
+        setTimeout(() => { i++; i < list.length ? show() : done(results); }, 900);
+      });
+      return b;
+    });
+  }
+  show();
+}
+
+function placement() {
+  quiz(PLACEMENT.flat(), r => {
+    let level = 0;
+    // Darajadagi 3 savoldan kamida 2 tasi to'g'ri bo'lsa, keyingisiga o'tadi
+    while (level < PLACEMENT.length && r.slice(level * 3, level * 3 + 3).filter(Boolean).length >= 2) level++;
+    level = Math.min(level, LEVELS.length - 1);
+    save(level);
+    result("To'g'ri javoblar: " + r.filter(Boolean).length + " / " + r.length, "Boshlash darajangiz: " + NAMES[level]);
+  });
+}
+
+function levelTest(n) {
+  quiz(LEVELS[n], r => {
+    const score = r.filter(Boolean).length;
+    const passed = score >= 4;
+    if (passed && n === saved) save(n + 1);
+    result("Natija: " + score + " / " + r.length, passed ? "Testdan o'tdingiz! 🎉" : "O'tish uchun 4 ta to'g'ri javob kerak. Yana urinib ko'ring.");
+  });
+}
+
+function result(a, b) { app.innerHTML = ""; el("h2", a); el("p", b); btn("Davom etish", home); }
+
+// ===== A0 kursi: 1-hafta =====
+const L=s=>s.split(";").map(x=>x.split("|"));
+const DAYS=[
+ L("ا|Alif|Tik chiziq, nuqtasiz. Cho'ziq \"aa\" tovushini bildirishda ishlatiladi.;ب|Bo|Tagida 1 nuqta. Ikki lab yopilib ochiladi.;ت|To|Ustida 2 nuqta. Til uchi yuqori old tishlar tubiga tegadi.;ث|Sa|Ustida 3 nuqta. Til uchi tishlar orasidan sal chiqadi.;ج|Jim|O'rtasida 1 nuqta. Til o'rtasi tanglayga tegadi."),
+ L("ح|Ha|Nuqtasiz. Bo'g'iz o'rtasidan siqilib chiqadi.;خ|Xo|Ustida 1 nuqta. Bo'g'izning og'izga yaqin qismidan chiqadi.;د|Dol|Nuqtasiz. Til uchi yuqori tishlar tubiga tegadi.;ذ|Zol|Ustida 1 nuqta. Til uchi tishlar orasidan sal chiqadi.;ر|Ro|Nuqtasiz. Til uchi milkka yaqin titraydi.;ز|Zay|Ustida 1 nuqta. Sirg'aluvchi jarangli \"z\"."),
+ L("س|Sin|Nuqtasiz, 3 tishcha. Ingichka \"s\".;ش|Shin|Ustida 3 nuqta. \"sh\" tovushi.;ص|Sod|Nuqtasiz. Yo'g'on \"s\".;ض|Dod|Ustida 1 nuqta. Til yoni yuqori jag' tishlariga tegadi.;ط|Toa (yo'g'on t)|Nuqtasiz. Yo'g'on \"t\".;ظ|Zoa (yo'g'on z)|Ustida 1 nuqta. Til uchi tishlar orasida, yo'g'on."),
+ L("ع|Ayn|Nuqtasiz. Bo'g'iz o'rtasidan chiqadi.;غ|G'oyn|Ustida 1 nuqta. \"g'\" ga yaqin.;ف|Fa|Ustida 1 nuqta. Pastki lab va yuqori tishlar.;ق|Qof|Ustida 2 nuqta. Til tubidan chiqadi.;ك|Kof|Til orqasidan, qofdan biroz oldinroqda."),
+ L("ل|Lom|Til uchi va yon qismi milkka tegadi.;م|Mim|Lablar yopiladi, ovoz burundan chiqadi.;ن|Nun|Ustida 1 nuqta. Til uchi milkda, ovoz burundan.;ه|Ha (yengil)|Bo'g'izning eng chuqur joyidan.;و|Vov|Lablar dumaloqlanadi.;ي|Yo|Tagida 2 nuqta. Til o'rtasidan.")
+];
+const ALL=DAYS.flat();
+const FORMS=L("ب|بـ|ـبـ|ـب;ج|جـ|ـجـ|ـج;س|سـ|ـسـ|ـس;ع|عـ|ـعـ|ـع;ف|فـ|ـفـ|ـف;ك|كـ|ـكـ|ـك;م|مـ|ـمـ|ـم;ه|هـ|ـهـ|ـه");
+const TITLES=["Harflar: ا – ج","Harflar: ح – ز","Harflar: س – ظ","Harflar: ع – ك","Harflar: ل – ي","Harflarning shakllari","Haftalik takrorlash va test"];
+const mix=a=>[...a].sort(()=>Math.random()-0.5);
+function letterQ(x){return ["Bu qaysi harf?",x[0],x[1],...mix(ALL.filter(y=>y!==x)).slice(0,2).map(y=>y[1])];}
+function formQ(f){const i=1+Math.floor(Math.random()*3);const n=["so'z boshida","so'z o'rtasida","so'z oxirida"];return [f[0]+" harfining "+n[i-1]+"gi shakli?","",f[i],...[1,2,3].filter(j=>j!==i).map(j=>f[j])];}
+function dayQuiz(d){if(d<5)return mix(DAYS[d]).map(letterQ);if(d===5)return mix(FORMS).map(formQ);return mix(ALL).slice(0,10).map(letterQ).concat(mix(FORMS).slice(0,5).map(formQ));}
+let a0=0;try{a0=Number(localStorage.getItem("arabA0"))||0;}catch(e){}
+function course(){app.innerHTML="";el("h2","A0: Fonetika");el("p","1-hafta · kuniga 30 daqiqa");
+ TITLES.forEach((t,d)=>{const b=btn((d<a0?"✅ ":d===a0?"▶️ ":"🔒 ")+(d+1)+"-kun: "+t,()=>lesson(d));b.disabled=d>a0;});
+ el("p","8–60-kunlar tez orada qo'shiladi.");btn("⬅️ Bosh sahifa",home);}
+function lesson(d){app.innerHTML="";el("h3",(d+1)+"-kun: "+TITLES[d]);
+ el("p","Reja: 5 daq takrorlash, 15 daq dars, 5 daq ovoz chiqarib mashq, 5 daq test.");
+ if(d<5)DAYS[d].forEach(x=>{el("div",x[0],"ar");el("p",x[1]+": "+x[2]);});
+ else if(d===5){el("p","Har qatorda: alohida, boshida, o'rtasida, oxirida (o'ngdan chapga).");FORMS.forEach(f=>el("div",f.join("   "),"ar"));}
+ else el("p","1–6-kunlarni takrorlang, keyin 15 savollik testni ishlang.");
+ btn("✅ Testni boshlash",()=>quiz(dayQuiz(d),r=>{const n=r.filter(Boolean).length,ok=n/r.length>=0.8;
+  if(ok&&d===a0){a0++;try{localStorage.setItem("arabA0",a0);}catch(e){}}
+  app.innerHTML="";el("h2","Natija: "+n+" / "+r.length);el("p",ok?"O'tdingiz! 🎉":"80% kerak. Darsni takrorlab, qayta urinib ko'ring.");btn("Davom etish",course);}));
+ btn("⬅️ Orqaga",course);window.scrollTo(0,0);}
+const oldHome=home;
+home=function(){oldHome();btn("📘 A0 kursi (kunlik darslar)",course);};
+
+home();
+</script>
+</body>
+</html>
