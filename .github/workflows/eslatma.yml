@@ -68,13 +68,15 @@ jobs:
           for cid in new:
               if cid in db["users"]:
                   deliver(cid, f"Xush kelibsiz, {html.escape(db['users'][cid]['name'])}!\n\nHar kuni ertalab sizga dars eslatmasi va kun so'zi yuboriladi.\nTo'xtatish uchun: /stop", "📚 Darslarni ochish")
-          if os.environ.get("MODE") == "send" and db["sent"] != str(today):
+          if os.environ.get("MODE") == "send":
               ar, read, uz, letter = WORDS[today.toordinal() % len(WORDS)]
               for cid, user in list(db["users"].items()):
+                  if user.get("sent") == str(today):
+                      continue
                   day = (today - datetime.date.fromisoformat(user["start"])).days + 1
                   lesson = f"\n\n📖 <b>BUGUNGI DARS</b>\n{day}-kun: {html.escape(TITLES[day-1])} · 30 daqiqa" if day <= len(TITLES) else ""
                   deliver(cid, f"☀️ Xayrli tong, {html.escape(user['name'])}!\n\n<b>KUN SO'ZI</b>\n\n<b>{ar}</b>\n<i>{read}</i> — {uz}\n\n«{letter}» harfi bilan. Ovoz chiqarib 3 marta ayting.{lesson}\n\nDarsni esdan chiqarmang!", "▶️ Mashq qilish")
-              db["sent"] = str(today)
+                  user["sent"] = str(today)
           save()
           print("Tayyor. Obunachilar soni:", len(db["users"]))
           PY
