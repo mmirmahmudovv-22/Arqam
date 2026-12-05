@@ -1,0 +1,86 @@
+name: Kunlik eslatma
+on:
+  schedule:
+    - cron: "53 2 * * *"    # 07:53 Toshkent: yuborish
+    - cron: "17 14 * * *"   # 19:17 Toshkent: yangi obunachilarni yig'ish
+  workflow_dispatch:
+concurrency: eslatma
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obunachilar ro'yxatini tiklash
+        uses: actions/cache/restore@v4
+        with:
+          path: subs.json
+          key: subs-${{ github.run_id }}
+          restore-keys: subs-
+      - name: Xabar yuborish
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          MODE: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '53 2 * * *') && 'send' || 'collect' }}
+        run: |
+          python3 - <<'PY'
+          import os, json, html, datetime, urllib.request, urllib.error
+          TITLES = ["Harflar: ا – ج", "✍️ Yozish mashqi", "Harflar: ح – ز", "📖 O'qish mashqi", "Harflar: س – ظ", "🔤 Yangi so'zlar", "Takrorlash va test", "Harflar: ع – ك", "👁️ Harflarni farqlash", "Harflar: ل – ي", "🎮 Tezlik o'yini", "Harflarning shakllari", "✍️ Yozish mashqi", "Takrorlash va test", "Qo'l beradigan harflar", "📖 O'qish mashqi", "Qo'l bermaydigan harflar", "🔤 Yangi so'zlar", "Fatha", "👁️ Harflarni farqlash", "Takrorlash va test", "Kasra", "🎮 Tezlik o'yini", "Damma", "✍️ Yozish mashqi", "Sukun", "📖 O'qish mashqi", "Takrorlash va test", "Tanvin", "1-oy imtihoni", "🔤 Yangi so'zlar", "Tashdid", "👁️ Harflarni farqlash", "Cho'ziq unlilar: alif", "Takrorlash va test", "🎮 Tezlik o'yini", "Cho'ziq unlilar: vov va yo", "✍️ Yozish mashqi", "Ta marbuta va alif maqsura", "📖 O'qish mashqi", "O'qish mashqi", "Takrorlash va test", "🔤 Yangi so'zlar", "Vasliy hamza", "👁️ Harflarni farqlash", "Vasliy hamza qayerda keladi", "🎮 Tezlik o'yini", "Qat'iy hamza", "Takrorlash va test", "✍️ Yozish mashqi", "Qat'iy hamza shakllari", "📖 O'qish mashqi", "Shamsiy harflar", "🔤 Yangi so'zlar", "Qamariy harflar", "Takrorlash va test", "👁️ Harflarni farqlash", "Mahraj nima", "🎮 Tezlik o'yini", "2-oy imtihoni", "Javf (bo'shliq)", "✍️ Yozish mashqi", "Takrorlash va test", "Bo'g'iz: eng chuqur va o'rta qism", "📖 O'qish mashqi", "Bo'g'iz: og'izga yaqin qism", "🔤 Yangi so'zlar", "Til orqasi: qof", "👁️ Harflarni farqlash", "Takrorlash va test", "Til orqasi: kof", "🎮 Tezlik o'yini", "Til o'rtasi", "✍️ Yozish mashqi", "Til yoni: dod va lom", "📖 O'qish mashqi", "Takrorlash va test", "Til uchi: nun, ro, to guruhi", "🔤 Yangi so'zlar", "Til uchi: sirg'aluvchilar va tishlararo", "👁️ Harflarni farqlash", "Lab harflari", "🎮 Tezlik o'yini", "Takrorlash va test", "Dimog' (burun bo'shlig'i)", "✍️ Yozish mashqi", "Sifat nima", "📖 O'qish mashqi", "Hams va jahr", "3-oy imtihoni", "Takrorlash va test", "🔤 Yangi so'zlar", "Shidda va rixva", "👁️ Harflarni farqlash", "Isti'lo va istifol", "🎮 Tezlik o'yini", "Itboq va infitoh", "Takrorlash va test", "✍️ Yozish mashqi", "Izloq va ismot", "📖 O'qish mashqi", "Safir", "🔤 Yangi so'zlar", "Qalqala", "Takrorlash va test", "👁️ Harflarni farqlash", "Lin", "🎮 Tezlik o'yini", "Inhirof va takrir", "✍️ Yozish mashqi", "Tafashshiy va istitola", "Takrorlash va test", "📖 O'qish mashqi", "Yo'g'on ro", "Ingichka ro", "O'xshash tovushlar", "🔤 Yangi so'zlar", "👁️ Harflarni farqlash", "Takrorlash va test", "4-oy imtihoni"]
+          WORDS = [["يَوْمٌ", "yavm", "kun", "ي"], ["بَيْتٌ", "bayt", "uy", "ب"], ["قَلَمٌ", "qalam", "qalam", "ق"], ["كِتَابٌ", "kitaab", "kitob", "ك"], ["شَمْسٌ", "shams", "quyosh", "ش"], ["قَمَرٌ", "qamar", "oy", "ق"], ["مَاءٌ", "maa'", "suv", "م"], ["خُبْزٌ", "xubz", "non", "خ"], ["بَابٌ", "baab", "eshik", "ب"], ["نَجْمٌ", "najm", "yulduz", "ن"], ["بَحْرٌ", "bahr", "dengiz", "ب"], ["جَبَلٌ", "jabal", "tog'", "ج"], ["شَجَرَةٌ", "shajara", "daraxt", "ش"], ["زَهْرَةٌ", "zahra", "gul", "ز"], ["مَطَرٌ", "matar", "yomg'ir", "م"], ["أَسَدٌ", "asad", "sher", "أ"], ["سَمَكٌ", "samak", "baliq", "س"], ["عَيْنٌ", "ayn", "ko'z", "ع"], ["يَدٌ", "yad", "qo'l", "ي"], ["رَأْسٌ", "ra's", "bosh", "ر"], ["مَدْرَسَةٌ", "madrasa", "maktab", "م"], ["دَفْتَرٌ", "daftar", "daftar", "د"], ["حَلِيبٌ", "haliib", "sut", "ح"], ["تُفَّاحٌ", "tuffaah", "olma", "ت"]]
+          APP = "https://mmirmahmudovv-22.github.io/Arqam/"
+          API = "https://api.telegram.org/bot" + os.environ["BOT_TOKEN"] + "/"
+          def call(method, **body):
+              req = urllib.request.Request(API + method, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)["result"]
+          def send(chat, text, label):
+              call("sendMessage", chat_id=chat, text=text, parse_mode="HTML",
+                   reply_markup={"inline_keyboard": [[{"text": label, "web_app": {"url": APP}}]]})
+          try:
+              db = json.load(open("subs.json"))
+          except FileNotFoundError:
+              db = {"offset": 0, "sent": "", "users": {}}
+          today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5)).date()
+          def save():
+              json.dump(db, open("subs.json", "w"))
+          new = []
+          while True:
+              ups = call("getUpdates", offset=db["offset"], allowed_updates=["message"])
+              if not ups:
+                  break
+              for u in ups:
+                  db["offset"] = u["update_id"] + 1
+                  m = u.get("message") or {}
+                  if m.get("chat", {}).get("type") != "private":
+                      continue
+                  cid, text = str(m["chat"]["id"]), m.get("text", "")
+                  if text.startswith("/start") and cid not in db["users"]:
+                      db["users"][cid] = {"name": m["chat"].get("first_name", "do'stim"), "start": str(today)}
+                      new.append(cid)
+                  elif text.startswith("/stop"):
+                      db["users"].pop(cid, None)
+          save()
+          def deliver(cid, text, label):
+              try:
+                  send(cid, text, label)
+              except urllib.error.HTTPError as e:
+                  if e.code == 403:
+                      db["users"].pop(cid, None)
+                  else:
+                      print("Xato:", e.code)
+          for cid in new:
+              if cid in db["users"]:
+                  deliver(cid, f"Xush kelibsiz, {html.escape(db['users'][cid]['name'])}!\n\nHar kuni ertalab sizga dars eslatmasi va kun so'zi yuboriladi.\nTo'xtatish uchun: /stop", "📚 Darslarni ochish")
+          if os.environ.get("MODE") == "send" and db["sent"] != str(today):
+              ar, read, uz, letter = WORDS[today.toordinal() % len(WORDS)]
+              for cid, user in list(db["users"].items()):
+                  day = (today - datetime.date.fromisoformat(user["start"])).days + 1
+                  lesson = f"\n\n📖 <b>BUGUNGI DARS</b>\n{day}-kun: {html.escape(TITLES[day-1])} · 30 daqiqa" if day <= len(TITLES) else ""
+                  deliver(cid, f"☀️ Xayrli tong, {html.escape(user['name'])}!\n\n<b>KUN SO'ZI</b>\n\n<b>{ar}</b>\n<i>{read}</i> — {uz}\n\n«{letter}» harfi bilan. Ovoz chiqarib 3 marta ayting.{lesson}\n\nDarsni esdan chiqarmang!", "▶️ Mashq qilish")
+              db["sent"] = str(today)
+          save()
+          print("Tayyor. Obunachilar soni:", len(db["users"]))
+          PY
+      - name: Ro'yxatni saqlash
+        if: always() && hashFiles('subs.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: subs.json
+          key: subs-${{ github.run_id }}-${{ github.run_attempt }}
