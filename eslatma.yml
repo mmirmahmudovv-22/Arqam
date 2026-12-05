@@ -1,0 +1,34 @@
+name: Kunlik eslatma
+on:
+  schedule:
+    - cron: "7 3 * * *"   # 08:07 Toshkent vaqti
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Telegramga yuborish
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          START_DATE: "2026-12-06"   # kursning 1-kuni
+        run: |
+          python3 - <<'PY'
+          import os, json, datetime, urllib.request
+          titles = ["Harflar: ا – ج", "✍️ Yozish mashqi", "Harflar: ح – ز", "📖 O'qish mashqi", "Harflar: س – ظ", "🔤 Yangi so'zlar", "Takrorlash va test", "Harflar: ع – ك", "👁️ Harflarni farqlash", "Harflar: ل – ي", "🎮 Tezlik o'yini", "Harflarning shakllari", "✍️ Yozish mashqi", "Takrorlash va test", "Qo'l beradigan harflar", "📖 O'qish mashqi", "Qo'l bermaydigan harflar", "🔤 Yangi so'zlar", "Fatha", "👁️ Harflarni farqlash", "Takrorlash va test", "Kasra", "🎮 Tezlik o'yini", "Damma", "✍️ Yozish mashqi", "Sukun", "📖 O'qish mashqi", "Takrorlash va test", "Tanvin", "1-oy imtihoni", "🔤 Yangi so'zlar", "Tashdid", "👁️ Harflarni farqlash", "Cho'ziq unlilar: alif", "Takrorlash va test", "🎮 Tezlik o'yini", "Cho'ziq unlilar: vov va yo", "✍️ Yozish mashqi", "Ta marbuta va alif maqsura", "📖 O'qish mashqi", "O'qish mashqi", "Takrorlash va test", "🔤 Yangi so'zlar", "Vasliy hamza", "👁️ Harflarni farqlash", "Vasliy hamza qayerda keladi", "🎮 Tezlik o'yini", "Qat'iy hamza", "Takrorlash va test", "✍️ Yozish mashqi", "Qat'iy hamza shakllari", "📖 O'qish mashqi", "Shamsiy harflar", "🔤 Yangi so'zlar", "Qamariy harflar", "Takrorlash va test", "👁️ Harflarni farqlash", "Mahraj nima", "🎮 Tezlik o'yini", "2-oy imtihoni", "Javf (bo'shliq)", "✍️ Yozish mashqi", "Takrorlash va test", "Bo'g'iz: eng chuqur va o'rta qism", "📖 O'qish mashqi", "Bo'g'iz: og'izga yaqin qism", "🔤 Yangi so'zlar", "Til orqasi: qof", "👁️ Harflarni farqlash", "Takrorlash va test", "Til orqasi: kof", "🎮 Tezlik o'yini", "Til o'rtasi", "✍️ Yozish mashqi", "Til yoni: dod va lom", "📖 O'qish mashqi", "Takrorlash va test", "Til uchi: nun, ro, to guruhi", "🔤 Yangi so'zlar", "Til uchi: sirg'aluvchilar va tishlararo", "👁️ Harflarni farqlash", "Lab harflari", "🎮 Tezlik o'yini", "Takrorlash va test", "Dimog' (burun bo'shlig'i)", "✍️ Yozish mashqi", "Sifat nima", "📖 O'qish mashqi", "Hams va jahr", "3-oy imtihoni", "Takrorlash va test", "🔤 Yangi so'zlar", "Shidda va rixva", "👁️ Harflarni farqlash", "Isti'lo va istifol", "🎮 Tezlik o'yini", "Itboq va infitoh", "Takrorlash va test", "✍️ Yozish mashqi", "Izloq va ismot", "📖 O'qish mashqi", "Safir", "🔤 Yangi so'zlar", "Qalqala", "Takrorlash va test", "👁️ Harflarni farqlash", "Lin", "🎮 Tezlik o'yini", "Inhirof va takrir", "✍️ Yozish mashqi", "Tafashshiy va istitola", "Takrorlash va test", "📖 O'qish mashqi", "Yo'g'on ro", "Ingichka ro", "O'xshash tovushlar", "🔤 Yangi so'zlar", "👁️ Harflarni farqlash", "Takrorlash va test", "4-oy imtihoni"]
+          today = (datetime.datetime.utcnow() + datetime.timedelta(hours=5)).date()
+          day = (today - datetime.date.fromisoformat(os.environ["START_DATE"])).days + 1
+          if not 1 <= day <= len(titles):
+              raise SystemExit("Bugun kurs kuni emas")
+          text = (f"📚 Assalomu alaykum!\nBugun darsingiz bor, esdan chiqarmang.\n\n"
+                  f"🗓 A0, {day}-kun\n📖 Mavzu: {titles[day-1]}\n⏱ 30 daqiqa")
+          body = {"chat_id": os.environ["CHAT_ID"], "text": text, "reply_markup": {"inline_keyboard": [[
+              {"text": "▶️ Darsni boshlash", "url": "https://t.me/Bintumaruvf_bot"}]]}}
+          req = urllib.request.Request("https://api.telegram.org/bot" + os.environ["BOT_TOKEN"] + "/sendMessage",
+              data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+          try:
+              urllib.request.urlopen(req)
+          except urllib.error.HTTPError as e:
+              raise SystemExit(f"Telegram xatosi: {e.code} {e.read().decode()}")
+          print("Yuborildi")
+          PY
