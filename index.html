@@ -853,8 +853,9 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #lock .lk button{width:100%;margin:6px 0}
 #lock .lk .tar{font-weight:700;color:#ffe29a}
 </style>`);
-const TARIF="";    // masalan: "Oylik tarif: 299 000 so'm" (bo'sh bo'lsa ko'rsatilmaydi)
-const PAYINFO="";  // masalan: "To'lov kartasi: 8600 ... (Ism Familiya)" (bo'sh bo'lsa ko'rsatilmaydi)
+const TARIF="💰 Oylik obuna: 199 000 so'm";
+const CARD="5614682119602730",PAYINFO="💳 Karta: 5614 6821 1960 2730 · egasi M.R";
+const copyCard=m=>async()=>{m.textContent=(await copyText(CARD))?"Karta raqami nusxalandi ✓":"Nusxalab bo'lmadi"};
 const untilMs=()=>num(get("arabUntil",0));
 const FREE=5;                      // bepul darslar soni
 const isTrial=()=>untilMs()<0;
@@ -876,6 +877,7 @@ function lockCheck(){const u=untilMs(),old=document.getElementById("lock"),tr=u<
  node("p",b,"",(tr?"Barakalla! ":"")+"Davom etish uchun obuna kerak. Natijalaringiz (XP, sertifikat, saqlangan joyingiz) o'chmaydi.");
  node("p",b,"","1) Oylik to'lovni qiling\n2) Chekni menejerga yuboring\n3) «To'lov qildim» tugmasini bosing").style.whiteSpace="pre-line";
  if(TARIF)node("p",b,"tar",TARIF);if(PAYINFO)node("p",b,"tar",PAYINFO);const msg=node("p",b,"hint","");
+ node("button",b,"","📋 Karta raqamini nusxalash").onclick=copyCard(msg);
  node("button",b,"main","✈️ Chekni menejerga yuborish").onclick=()=>openTg(LINKS.telegram);
  const pay=node("button",b,"","💳 To'lov qildim");pay.onclick=()=>paidPing(pay,msg);
  const rf=node("button",b,"","🔄 Tekshirish");rf.onclick=async()=>{rf.disabled=true;msg.textContent="Tekshirilmoqda...";await subRefresh();rf.disabled=false;if(document.getElementById("lock"))msg.textContent="Obuna hali ochilmagan. Menejer tasdiqlagach «Tekshirish» ni bosing."}}
@@ -883,6 +885,7 @@ const subPage=reg(function(){subRefresh();app.innerHTML="";el("h2","💳 Obuna")
  box("lux",[["em","HOLAT"],["h3",!u?"Cheksiz":u<0?"Bepul sinov":d>0?d+" kun qoldi":"Muddat tugagan"],["p",!u?"Muddat cheklanmagan.":u<0?"Birinchi "+FREE+" dars bepul ("+Math.min(a0,FREE)+" / "+FREE+" tugatildi). Shundan keyin hamma bo'limlar obuna bilan ochiladi.":"Amal qilish muddati: "+dm(u)+" gacha"]]);
  el("p","Oylik to'lovni qiling, chekni menejerga yuboring va «To'lov qildim» tugmasini bosing. Menejer tasdiqlaydi va muddat uzayadi. Muddat tugamasidan to'lasangiz, qolgan kunlar yo'qolmaydi.","card");
  if(TARIF)el("p",TARIF,"card");if(PAYINFO)el("p",PAYINFO,"card");const msg=el("p","","hint");
+ btn("📋 Karta raqamini nusxalash",copyCard(msg));
  const pay=btn("💳 To'lov qildim",()=>paidPing(pay,msg));pay.className="main";btn("✈️ Chekni menejerga yuborish",()=>openTg(LINKS.telegram))},2);
 setInterval(subRefresh,300000);setInterval(lockCheck,5000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")subRefresh()});
@@ -891,6 +894,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 const payWall=reg(function(what){app.innerHTML="";el("h2","🔒 "+(what||"Obuna kerak"));
  box("lux",[["em","BEPUL "+FREE+" DARS TUGADI"],["h3","Davom etish uchun obuna kerak"],["p","Birinchi "+FREE+" dars bepul edi. Davom etish uchun to'lovni qiling, chekni menejerga yuboring va «To'lov qildim» ni bosing. Natijalaringiz saqlanadi."]]);
  if(TARIF)el("p",TARIF,"card");if(PAYINFO)el("p",PAYINFO,"card");const msg=el("p","","hint");
+ btn("📋 Karta raqamini nusxalash",copyCard(msg));
  const pay=btn("💳 To'lov qildim",()=>paidPing(pay,msg));pay.className="main";
  btn("✈️ Chekni menejerga yuborish",()=>openTg(LINKS.telegram));
  btn("🔄 Tekshirish",async()=>{msg.textContent="Tekshirilmoqda...";await subRefresh();if(!isTrial()){note("✅ Obuna ochildi!");hist=[];cur=null;home()}else msg.textContent="Obuna hali ochilmagan."})},1);
