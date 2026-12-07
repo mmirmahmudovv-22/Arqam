@@ -366,7 +366,7 @@ const myProfile=reg(function(){app.innerHTML="";el("h2","Profil");const h=el("di
  const bar=(t,v,m)=>{el("p",t+": "+v+" / "+m,"card");const p=el("progress","");p.max=m;p.value=v};
  bar("XP (keyingi unvongacha)",stat.xp,next||stat.xp);bar("A0 darslari",a0,120);bar("Ketma-ket kunlar (maqsad 7)",Math.min(streak(),7),7);
  el("h3","👤 Ma'lumotlarim");[["Yosh",user.yosh],["Telefon",user.tel],["Jins",user.jins]].forEach(x=>el("p",x[0]+": "+x[1],"card"));
- card("🎖️","Sertifikatlarim",certSub(),()=>certs());card("📤","Do'stni taklif qilish","Natijani ulashish",()=>invite());card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)});founder()},2);
+ untilMs()&&card("💳","Obuna",subText(),()=>subPage());card("🎖️","Sertifikatlarim",certSub(),()=>certs());card("📤","Do'stni taklif qilish","Natijani ulashish",()=>invite());card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)});founder()},2);
 const oldChrome=chrome;
 chrome=function(mode,tab){const m={0:0,1:1,4:2};const f=cur&&cur.me;oldChrome(mode,tab);nav.querySelectorAll("button").forEach(b=>b.classList.remove("on"));const i=tab===undefined?-1:tab;const b=nav.children[i];if(b)b.classList.add("on")};
 TABS.splice(0,TABS.length,["🏠","Bosh",()=>home()],["📚","Darsliklar",()=>books()],["👤","Profil",()=>myProfile()]);
@@ -623,7 +623,7 @@ function loginPage(msg){syncOn=false;closeId("lg");closeId("ai");closeId("aib");
  const l=input("Login","👤","text","username"),p=input("Parol","🔑","password","current-password");
  const eye=node("button",p.parentNode,"","👁");eye.type="button";eye.onclick=()=>p.type=p.type==="password"?"text":"password";
  const e=node("p",b,"e",msg||""),m=node("div",b,"more");const q=node("p",m,"","Dostup yo'qmi? ");const a=node("a",q,"","Menejerga yozish");a.href=LINKS.telegram;a.target="_blank";
- const go=node("button",m,"go","Kirish");go.onclick=async()=>{go.disabled=true;e.textContent="Tekshirilmoqda...";try{const r=await fetch(SERVER+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login:l.value,password:p.value})});const d=await r.json();if(!r.ok){e.textContent=d.error;go.disabled=false;return}own(l.value.trim().toLowerCase().slice(0,40));put("arabToken",d.token);enter()}catch(x){e.textContent="Internet yoki server bilan muammo.";go.disabled=false}}}
+ const go=node("button",m,"go","Kirish");go.onclick=async()=>{go.disabled=true;e.textContent="Tekshirilmoqda...";try{const r=await fetch(SERVER+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login:l.value,password:p.value})});const d=await r.json();if(!r.ok){e.textContent=d.error;go.disabled=false;return}own(l.value.trim().toLowerCase().slice(0,40));put("arabToken",d.token);put("arabUntil",d.until||0);enter()}catch(x){e.textContent="Internet yoki server bilan muammo.";go.disabled=false}}}
 const chat=[];
 function aiPage(){closeId("ai");const w=node("div",document.body);w.id="ai";const b=node("div",w,"box");
  node("button",b,"x","✕ Yopish").onclick=()=>w.remove();node("h2",b,"","AI yordamchi");const log=node("div",b,"log");
@@ -635,9 +635,9 @@ function aiPage(){closeId("ai");const w=node("div",document.body);w.id="ai";cons
    if(r.status===401){put("arabToken",null);return loginPage("Qayta kiring.")}
    wait.textContent=r.ok?d.text+"\n\nBugun qoldi: "+d.left:d.error;if(r.ok)chat.push({role:"user",content:q},{role:"assistant",content:d.text});else t.value=q}
   catch(x){wait.textContent="Internet yoki server bilan muammo.";t.value=q}s.disabled=false;log.scrollTop=log.scrollHeight}}
-async function enter(){closeId("lg");closeId("aib");app.innerHTML="";top_.innerHTML="";nav.innerHTML="";el("p","Yuklanmoqda...");await pull();hist=[];cur=null;home();const b=node("button",document.body,"","AI");b.id="aib";b.title="AI yordamchi";b.onclick=aiPage}
+async function enter(){closeId("lg");closeId("aib");app.innerHTML="";top_.innerHTML="";nav.innerHTML="";el("p","Yuklanmoqda...");await pull();hist=[];cur=null;home();lockCheck();const b=node("button",document.body,"","AI");b.id="aib";b.title="AI yordamchi";b.onclick=aiPage}
 async function gate(){if(!SERVER)return home();const t=get("arabToken",null);if(!t)return loginPage();app.innerHTML="";el("p","Tekshirilmoqda...");
- try{const r=await fetch(SERVER+"/me",{headers:{Authorization:"Bearer "+t}});if(r.ok)return enter();put("arabToken",null);loginPage("Qayta kiring.")}catch(x){loginPage("Internet yoki server bilan muammo.")}}
+ try{const r=await fetch(SERVER+"/me",{headers:{Authorization:"Bearer "+t}});if(r.ok){try{const d=await r.json();if(d&&"until" in d)put("arabUntil",d.until||0)}catch(x){}return enter()}put("arabToken",null);loginPage("Qayta kiring.")}catch(x){loginPage("Internet yoki server bilan muammo.")}}
 // ===== Natijalarni bazaga saqlash =====
 const SYNC=["arabUser","arabA0","arabA0v2","arabStat","arabMock","arabDuel","arabGoal","arabBest","arabCert"];
 let syncOn=false,lastSent="",sending=false;
@@ -657,7 +657,7 @@ function merge(l,r,newer){const out={};SYNC.forEach(k=>{const a=l[k],b=r[k];if(a
 function apply(data){SYNC.forEach(k=>{try{data[k]===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(data[k]))}catch(e){}});
  user=get("arabUser",null);a0=num(get("arabA0v2",get("arabA0",0)));stat={xp:0,days:[],wrong:[],best:0,...get("arabStat",{})};duelData=get("arabDuel",{});goals=get("arabGoal",{});best=get("arabBest",{})}
 async function pull(){const t=get("arabToken",null);if(!t)return false;const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
- try{const r=await fetch(SERVER+"/data",{headers:{Authorization:"Bearer "+t},signal:c.signal});if(!r.ok)return false;const d=await r.json();if(!d.login||get("arabToken",null)!==t)return false;
+ try{const r=await fetch(SERVER+"/data",{headers:{Authorization:"Bearer "+t},signal:c.signal});if(!r.ok)return false;const d=await r.json();if(!d.login||get("arabToken",null)!==t)return false;if("until" in d)put("arabUntil",d.until||0);
   own(d.login);const local=snapshot(),at=num(get("arabSyncAt",0));
   apply(d.data?merge(local,d.data,d.updated>at):local);put("arabSyncAt",d.updated||0);syncOn=true;lastSent=d.data?JSON.stringify(d.data):"";push();return true}
  catch(e){return false}finally{clearTimeout(timer)}}
@@ -844,6 +844,45 @@ const invite=reg(function(){app.innerHTML="";el("h2","📤 Do'stni taklif qilish
  btn("✈️ Telegramda yuborish",()=>tgShare(inviteText(),inviteLink())).className="main";
  btn("📋 Matnni nusxalash",async()=>note(await copyText(inviteText()+" "+inviteLink())?"Nusxalandi ✓":"Nusxalab bo'lmadi"));
  card("🖼️","Natija rasmi","Yutuqlaringizni ulashing",()=>shareRes());card("🎖️","Sertifikatlarim",certSub(),()=>certs())},2);
+
+// ---------- 5. Obuna (oylik tarif) ----------
+document.head.insertAdjacentHTML("beforeend",`<style>
+#lock{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:radial-gradient(circle at 50% 0,#15684a,#06231a 72%)}
+#lock .lk{max-width:380px;width:100%;text-align:center;color:#fff8e4}
+#lock .lk .lki{font-size:64px;line-height:1.1;margin-bottom:6px}
+#lock .lk button{width:100%;margin:6px 0}
+#lock .lk .tar{font-weight:700;color:#ffe29a}
+</style>`);
+const TARIF="";    // masalan: "Oylik tarif: 299 000 so'm" (bo'sh bo'lsa ko'rsatilmaydi)
+const PAYINFO="";  // masalan: "To'lov kartasi: 8600 ... (Ism Familiya)" (bo'sh bo'lsa ko'rsatilmaydi)
+const untilMs=()=>num(get("arabUntil",0));
+const leftDays=()=>{const u=untilMs();return u?Math.ceil((u-Date.now())/864e5):null};
+const dm=ms=>{const d=new Date(ms+18e6),p=x=>String(x).padStart(2,"0");return p(d.getUTCDate())+"."+p(d.getUTCMonth()+1)+"."+d.getUTCFullYear()};
+const subText=()=>{const u=untilMs(),d=leftDays();return !u?"Cheksiz":d>0?dm(u)+" gacha · "+d+" kun qoldi":"Muddat tugagan"};
+function openTg(u){try{if(tg&&tg.openTelegramLink&&/^https:\/\/t\.me\//.test(u))return tg.openTelegramLink(u)}catch(e){}window.open(u,"_blank")}
+async function subRefresh(){const t=get("arabToken",null);if(!t||!SERVER||document.getElementById("lg"))return lockCheck();
+ try{const r=await fetch(SERVER+"/me",{headers:{Authorization:"Bearer "+t}});if(r.ok){const d=await r.json();if(d&&"until" in d)put("arabUntil",d.until||0)}}catch(e){}lockCheck()}
+async function paidPing(b,msg){b.disabled=true;msg.textContent="Yuborilmoqda...";
+ try{const r=await fetch(SERVER+"/paid",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+get("arabToken","")},body:"{}"});const d=await r.json().catch(()=>({}));
+  msg.textContent=r.ok?"✅ Menejerga xabar yuborildi. To'lov tasdiqlangach «Tekshirish» tugmasini bosing.":(d.error||"Xatolik. Keyinroq urinib ko'ring.")}
+ catch(e){msg.textContent="Internet yoki server bilan muammo."}b.disabled=false}
+function lockCheck(){const u=untilMs(),old=document.getElementById("lock"),exp=u&&u<Date.now();
+ if(!exp||document.getElementById("lg")||!get("arabToken",null)){if(old)old.remove();
+  const d=leftDays();if(u&&d>0&&d<=3&&get("arabWarn","")!==isoDay()){put("arabWarn",isoDay());note("⏰ Obuna "+(d===1?"bugun tugaydi":d+" kundan keyin tugaydi"))}return}
+ if(old)return;const w=node("div",document.body);w.id="lock";const b=node("div",w,"lk");
+ node("div",b,"lki","⏳");node("h2",b,"","Obuna muddati tugadi");
+ node("p",b,"","Davom etish uchun oylik to'lovni qiling. XP, sertifikat va saqlangan joyingiz o'chmaydi: to'lovdan keyin shu yerdan davom etasiz.");
+ if(TARIF)node("p",b,"tar",TARIF);if(PAYINFO)node("p",b,"tar",PAYINFO);const msg=node("p",b,"hint","");
+ const pay=node("button",b,"main","💳 To'lov qildim");pay.onclick=()=>paidPing(pay,msg);
+ node("button",b,"","✈️ Menejerga yozish").onclick=()=>openTg(LINKS.telegram);
+ const rf=node("button",b,"","🔄 Tekshirish");rf.onclick=async()=>{rf.disabled=true;msg.textContent="Tekshirilmoqda...";await subRefresh();rf.disabled=false;if(document.getElementById("lock"))msg.textContent="Obuna hali uzaytirilmagan."}}
+const subPage=reg(function(){subRefresh();app.innerHTML="";el("h2","💳 Obuna");const u=untilMs(),d=leftDays();
+ box("lux",[["em","HOLAT"],["h3",!u?"Cheksiz":d>0?d+" kun qoldi":"Muddat tugagan"],["p",u?"Amal qilish muddati: "+dm(u)+" gacha":"Muddat cheklanmagan."]]);
+ el("p","Oylik to'lovni qilgach «To'lov qildim» tugmasini bosing. Menejer tasdiqlaydi va muddat uzayadi. Muddat tugamasidan to'lasangiz, qolgan kunlar yo'qolmaydi.","card");
+ if(TARIF)el("p",TARIF,"card");if(PAYINFO)el("p",PAYINFO,"card");const msg=el("p","","hint");
+ const pay=btn("💳 To'lov qildim",()=>paidPing(pay,msg));pay.className="main";btn("✈️ Menejerga yozish",()=>openTg(LINKS.telegram))},2);
+setInterval(subRefresh,300000);setInterval(lockCheck,30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")subRefresh()});
 
 gate();
 </script>
