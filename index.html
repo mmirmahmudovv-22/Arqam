@@ -366,7 +366,7 @@ const myProfile=reg(function(){app.innerHTML="";el("h2","Profil");const h=el("di
  const bar=(t,v,m)=>{el("p",t+": "+v+" / "+m,"card");const p=el("progress","");p.max=m;p.value=v};
  bar("XP (keyingi unvongacha)",stat.xp,next||stat.xp);bar("A0 darslari",a0,120);bar("Ketma-ket kunlar (maqsad 7)",Math.min(streak(),7),7);
  el("h3","👤 Ma'lumotlarim");[["Yosh",user.yosh],["Telefon",user.tel],["Jins",user.jins]].forEach(x=>el("p",x[0]+": "+x[1],"card"));
- card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)});founder()},2);
+ card("🎖️","Sertifikatlarim",certSub(),()=>certs());card("📤","Do'stni taklif qilish","Natijani ulashish",()=>invite());card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)});founder()},2);
 const oldChrome=chrome;
 chrome=function(mode,tab){const m={0:0,1:1,4:2};const f=cur&&cur.me;oldChrome(mode,tab);nav.querySelectorAll("button").forEach(b=>b.classList.remove("on"));const i=tab===undefined?-1:tab;const b=nav.children[i];if(b)b.classList.add("on")};
 TABS.splice(0,TABS.length,["🏠","Bosh",()=>home()],["📚","Darsliklar",()=>books()],["👤","Profil",()=>myProfile()]);
@@ -588,7 +588,7 @@ const trace=reg(function(i){app.innerHTML="";const x=ALL[i];el("h2",x[1]);el("p"
 home=reg(function(){clearInterval(gameTimer);if(!user)return register();if(!user.daraja)return placeIntro();app.innerHTML="";
  el("div","أَهْلًا وَسَهْلًا","ar");el("p","Xush kelibsiz, "+user.ism);
  hero("BUGUNGI DARS",a0<120?(a0+1)+"-kun: "+TITLES[a0]:"A0 tugadi","30 daqiqa · "+streak()+" kun ketma-ket","Boshlash",()=>a0<120?lesson(a0):course());
- const g=el("div","","arches");[["book","Arab shahri","A0 · 120 kun",()=>city()],["lamp","O'yinlar","Juft, so'z, tezlik",()=>games()],["chat","Suhbat","Bozor, kafe, safar",()=>talks()],["home","Madaniyat","Shaharlar, xattotlik",()=>culture()],["pen","Mashq","Lug'at va 4 mahorat",()=>practice()],["cap","Imtihon","CEFR, At-Tanal",()=>exams()]].forEach(x=>{const b=mk(g,"",x[3]);b.appendChild(li(x[0]));[["strong",x[1]],["small",x[2]]].forEach(y=>{const n=document.createElement(y[0]);n.textContent=y[1];b.appendChild(n)})});
+ const g=el("div","","arches");[["book","Arab shahri","A0 · 120 kun",()=>city()],["lamp","O'yinlar","Juft, so'z, tezlik",()=>games()],["chat","Suhbat","Bozor, kafe, safar",()=>talks()],["home","Madaniyat","Shaharlar, xattotlik",()=>culture()],["pen","Mashq","Lug'at va 4 mahorat",()=>practice()],["cap","Imtihon","CEFR, At-Tanal",()=>exams()],["mic","Maxraj xaritasi","Harf qayerdan chiqadi",()=>mxMap()],["kbd","Klaviatura","Arabcha yozish",()=>kbHome()]].forEach(x=>{const b=mk(g,"",x[3]);b.appendChild(li(x[0]));[["strong",x[1]],["small",x[2]]].forEach(y=>{const n=document.createElement(y[0]);n.textContent=y[1];b.appendChild(n)})});
  const h=HIKMAT[Math.floor(Date.now()/864e5)%HIKMAT.length];box("lux",[["em","KUN HIKMATI"],["div",h[0],"ar"],["p",h[1]]]);
  const t=today_(),list=[["test","Bitta test, mashq yoki suhbat"],["game","Bitta o'yin"],["word","Kun so'zini o'rganish"]];el("h3","Kunlik maqsad · "+list.filter(x=>t[x[0]]).length+" / 3");list.forEach(x=>el("div",(t[x[0]]?"◆  ":"◇  ")+x[1],"goal"));
  const w=wordDay();el("h3","Kun so'zi");el("div",w[0],"ar");const m=btn(t.word?w[1]:"Ma'nosini ko'rish",()=>{m.textContent=w[1];if(!today_().word){mark("word");win(5);home()}});founder()},0);
@@ -639,7 +639,7 @@ async function enter(){closeId("lg");closeId("aib");app.innerHTML="";top_.innerH
 async function gate(){if(!SERVER)return home();const t=get("arabToken",null);if(!t)return loginPage();app.innerHTML="";el("p","Tekshirilmoqda...");
  try{const r=await fetch(SERVER+"/me",{headers:{Authorization:"Bearer "+t}});if(r.ok)return enter();put("arabToken",null);loginPage("Qayta kiring.")}catch(x){loginPage("Internet yoki server bilan muammo.")}}
 // ===== Natijalarni bazaga saqlash =====
-const SYNC=["arabUser","arabA0","arabA0v2","arabStat","arabMock","arabDuel","arabGoal","arabBest"];
+const SYNC=["arabUser","arabA0","arabA0v2","arabStat","arabMock","arabDuel","arabGoal","arabBest","arabCert"];
 let syncOn=false,lastSent="",sending=false;
 const num=v=>Number(v)||0;
 function snapshot(){const o={};SYNC.forEach(k=>{const v=get(k,undefined);if(v!==undefined&&v!==null)o[k]=v});if(o.arabStat&&o.arabStat.wrong)o.arabStat.wrong=o.arabStat.wrong.slice(-300);return o}
@@ -651,7 +651,8 @@ function merge(l,r,newer){const out={};SYNC.forEach(k=>{const a=l[k],b=r[k];if(a
  else if(k==="arabMock"){const m={...o,...n};["r","l"].forEach(f=>{if(a[f]!==undefined||b[f]!==undefined)m[f]=Math.max(num(a[f]),num(b[f]))});out[k]=m}
  else if(k==="arabDuel"){const m={...a};Object.keys(b).forEach(d=>{const x=m[d],y=b[d];if(!x||y.s>x.s||(y.s===x.s&&y.t<x.t))m[d]=y});out[k]=m}
  else if(k==="arabGoal"){const m={...a};Object.keys(b).forEach(d=>m[d]={...m[d],...b[d]});out[k]=m}
- else if(k==="arabBest"){const m={...o,...n},p=[a.pair,b.pair].filter(Boolean),s=[a.sprint,b.sprint].filter(Boolean);if(p.length)m.pair=Math.min(...p);if(s.length)m.sprint=Math.max(...s);out[k]=m}
+ else if(k==="arabBest"){const m={...o,...n},p=[a.pair,b.pair].filter(Boolean),s=[a.sprint,b.sprint].filter(Boolean);if(p.length)m.pair=Math.min(...p);if(s.length)m.sprint=Math.max(...s);["kb","mx"].forEach(f=>{const v=[a[f],b[f]].filter(x=>x!==undefined&&x!==null);if(v.length)m[f]=Math.max(...v.map(num))});out[k]=m}
+ else if(k==="arabCert"){const m={...a};Object.keys(b).forEach(d=>{if(!m[d]||b[d]<m[d])m[d]=b[d]});out[k]=m}
  else out[k]=n});return out}
 function apply(data){SYNC.forEach(k=>{try{data[k]===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(data[k]))}catch(e){}});
  user=get("arabUser",null);a0=num(get("arabA0v2",get("arabA0",0)));stat={xp:0,days:[],wrong:[],best:0,...get("arabStat",{})};duelData=get("arabDuel",{});goals=get("arabGoal",{});best=get("arabBest",{})}
@@ -668,6 +669,182 @@ async function push(leaving){const t=get("arabToken",null);if(!syncOn||sending||
 setInterval(async()=>{if(syncOn)return push();if(!document.getElementById("lg")&&get("arabToken",null)){const before=get("arabOwner",null),empty=!user;if(await pull()&&((before&&before!==get("arabOwner",null))||(empty&&user))){hist=[];cur=null;home()}}},20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")push(true)});
 addEventListener("pagehide",()=>push(true));
+// ===== Yangi bo'limlar: Maxraj xaritasi, Klaviatura, Sertifikat, Taklif =====
+document.head.insertAdjacentHTML("beforeend",`<style>
+.mxmap{margin:10px 0;border:2px solid #eecb6f;border-radius:20px;background:linear-gradient(160deg,#0f5a41,#06231a);padding:6px;box-shadow:0 0 0 4px rgba(238,203,111,.12),0 14px 30px rgba(0,0,0,.35)}
+.mxmap svg{display:block;width:100%;height:auto}
+.mxmap .ln{fill:none;stroke:#eecb6f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mxmap .hd{fill:rgba(255,255,255,.05);stroke:#eecb6f;stroke-width:2.5;stroke-linejoin:round}
+.mxmap .tg{fill:rgba(240,150,125,.55);stroke:#eecb6f;stroke-width:2;stroke-linejoin:round}
+.mxmap .ns{fill:rgba(130,210,255,.2);stroke:none}
+.mxmap .tt{fill:#fff6dc;stroke:#eecb6f;stroke-width:1.5}
+.mxmap .hl{fill:#ffe29a;opacity:0;transition:opacity .25s;pointer-events:none}
+.mxmap .z{cursor:pointer}.mxmap .z.on .hl{opacity:.4}
+.mxmap .z .d{fill:#ffe29a;stroke:#06231a;stroke-width:2.5}
+.mxmap .z.on .d{fill:#fff;stroke:#ff9d2e;stroke-width:3.5}
+.mxmap .z text{font:800 14px system-ui,sans-serif;fill:#241a03;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mxchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}
+.mxchips button{margin:0!important;width:auto!important;flex:1 1 auto;padding:8px 12px!important;font-size:13px!important;border-radius:999px!important;background:rgba(255,255,255,.08)!important;color:#fff8e4!important;border:1px solid rgba(238,203,111,.5)!important;box-shadow:none!important}
+.mxchips button.on{background:linear-gradient(135deg,#c9972f,#ffe9a3 48%,#d9ac45)!important;color:#241a03!important}
+.mxh{margin:10px 0 2px}.mxh .ar{font-size:30px;margin:4px 0}
+.mxp{position:relative;text-align:left;border:1px solid rgba(238,203,111,.55);border-radius:16px;padding:14px 14px 12px 56px;margin:10px 0;background:linear-gradient(150deg,#15684a,#0b4131);color:#fff8e4}
+.mxp .n{position:absolute;left:13px;top:14px;width:32px;height:32px;border-radius:50%;background:#ffe29a;color:#241a03;font:800 14px system-ui;display:flex;align-items:center;justify-content:center}
+.mxp strong{display:block;margin:2px 0 4px}
+.mxp .lt{direction:rtl;font-size:40px;line-height:1.35;letter-spacing:10px;color:#fff;text-align:right}
+.mxp p{margin:6px 0 0;font-size:14px;line-height:1.5;color:#d5e8db}
+.mxp audio{width:100%;margin-top:8px}
+.kbq{font:700 34px Georgia,serif;color:#ffe29a;margin:10px 0 2px}
+.kbout{direction:rtl;min-height:62px;font-size:40px;line-height:62px;color:#fff;border-bottom:2px dashed rgba(238,203,111,.7);margin:8px 0 12px}
+.kb{direction:ltr;margin:10px -6px 0}
+.kb .r{display:flex;justify-content:center;gap:4px;margin:5px 0}
+.kb button{margin:0!important;width:auto!important;flex:1 1 0;min-width:0;height:46px;padding:0!important;font-size:22px!important;border-radius:9px!important;font-family:system-ui,sans-serif}
+.kb button.g{background:#2fbd74!important;color:#fff!important}.kb button.x{background:#cf4a4a!important;color:#fff!important}
+img.shot{width:100%;height:auto;border-radius:14px;border:2px solid #eecb6f;margin:10px 0;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+p.hint{font-size:13px;opacity:.75}
+.certrow small{display:block}
+</style>`);
+Object.assign(GLYPH,{
+ mic:"<path d='M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3M9 21h6'/>",
+ kbd:"<rect x='2' y='6' width='20' height='12' rx='2'/><path d='M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10'/>"});
+const BOT_LINK="";                 // bot havolasi aniq bo'lsa shu yerga yozing (bo'sh bo'lsa Telegram havolasi ishlatiladi)
+const INVITE={bonus:""};           // masalan: "Do'stingiz qo'shilsa, ustoza sizga sovg'a beradi"
+const isoDay=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dmy=s=>{const p=String(s||"").split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:""};
+function note(t){let e=document.getElementById("toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=t;e.style.background="linear-gradient(135deg,#c9972f,#7c5a14)";e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)}
+function fin(title,text,again,back){clearInterval(gameTimer);app.innerHTML="";el("div","✦","score");el("h2",title);el("p",text);btn("Yana bir bor",again).className="main";btn("Orqaga",back)}
+function saveBest(k,v,min){const o=best[k];if(o===undefined||(min?v<o:v>o)){best[k]=v;put("arabBest",best)}}
+
+// ---------- 1. Maxraj xaritasi ----------
+const MXZ=[["jawf","الجَوْف","Og'iz-tomoq bo'shlig'i",[1]],["halq","الحَلْق","Bo'g'iz",[2,3,4]],["lisan","اللِّسَان","Til",[5,6,7,8,9,10,11,12,13,14]],["shafa","الشَّفَتَان","Lablar",[15,16]],["xay","الخَيْشُوم","Burun bo'shlig'i",[17]]];
+const MXP=[
+ ["Og'iz va tomoq bo'shlig'i","ا و ي","Cho'ziq unlilar: «aa» (ا), «uu» (و), «ii» (ي). Til hech qayerga tegmaydi, havo og'iz va tomoq bo'shlig'idan erkin o'tadi."],
+ ["Bo'g'izning eng chuqur qismi","ء ه","Ko'krakka eng yaqin joy. Hamza (ء): bo'g'iz yopilib birdan ochiladi. Ha (ه): yengil nafas."],
+ ["Bo'g'izning o'rta qismi","ع ح","Ayn (ع) va Ha (ح) bo'g'iz o'rtasi siqilib chiqadi."],
+ ["Bo'g'izning og'izga yaqin qismi","غ خ","G'oyn (غ) va Xo (خ) bo'g'izning yuqorisida qirillab chiqadi."],
+ ["Til orqasi va yumshoq tanglay","ق","Til orqasi yumshoq tanglayga ko'tariladi. Qof (ق): chuqur va yo'g'on «q»."],
+ ["Til orqasi (Qofdan sal oldinda)","ك","Til orqasi Qofdan sal oldinroqda tanglayga tegadi. Kof (ك)."],
+ ["Til o'rtasi va qattiq tanglay","ج ش ي","Til o'rtasi og'iz tomining o'rtasiga ko'tariladi: Jim (ج), Shin (ش) va undosh Yo (ي)."],
+ ["Til yon cheti va orqa tishlar","ض","Til yon cheti yuqori jag'ning orqa tishlariga tegadi. Dod (ض): arab tiliga xos tovush."],
+ ["Til yon chetining oldingi qismi","ل","Til yoni yuqori old tishlar tagidagi milkka tegadi. Lom (ل)."],
+ ["Til uchi va yuqori milk","ن","Til uchi yuqori old tishlar tagidagi milkka tegadi. Nun (ن)."],
+ ["Til uchi (Nundan sal ichkarida)","ر","Til uchi Nun joyidan sal orqaroqda, titraydi. Ro (ر)."],
+ ["Til uchi va old tishlar ildizi","ط د ت","Til uchi yuqori old tishlar ildiziga tegadi: To (ت), Dol (د) va yo'g'on Toa (ط)."],
+ ["Til uchi, hushtaksimon tovushlar","ص ز س","Til uchi old tishlarga yaqin, havo hushtak kabi o'tadi: Sin (س), Zay (ز) va yo'g'on Sod (ص)."],
+ ["Til uchi va tishlar uchi","ظ ذ ث","Til uchi yuqori old tishlar uchiga tegib, sal chiqadi: Sa (ث), Zol (ذ) va yo'g'on Zoa (ظ)."],
+ ["Pastki lab va yuqori tishlar","ف","Pastki lab ichi yuqori old tishlar uchiga tegadi. Fa (ف)."],
+ ["Ikki lab","ب م و","Ba (ب) va Mim (م): lablar yopiladi. Vov (و): lablar dumaloqlanadi."],
+ ["Burun bo'shlig'i (g'unna)","نّ مّ","Tashdidli Nun va Mim da ovoz burundan chiqadi. Buni g'unna deyiladi."]];
+const MXSVG=`<svg viewBox='112 104 204 192' role='img' aria-label='Og&#39;iz va tomoq xaritasi'>
+<path class='hd' d='M70 296L72 214C40 196 34 130 66 84C98 38 186 24 236 62C250 74 256 92 260 108L284 150Q288 160 272 163L268 170Q274 178 268 184Q275 190 268 198Q272 204 266 210Q264 232 246 246L198 262L190 296'/>
+<path class='ns' d='M270 152C245 136 205 134 160 152L172 166C205 152 240 158 262 176Z'/>
+<path class='ln' d='M262 176C236 160 206 158 180 166L154 188Q150 198 158 202'/>
+<path class='ln' d='M150 204L148 296M190 296C196 270 190 252 184 238'/>
+<path class='tg' d='M186 238C174 214 188 196 214 192C236 190 252 190 262 190C258 200 240 206 224 214C206 222 200 236 204 254Z'/>
+<rect class='tt' x='258' y='174' width='7' height='15' rx='2'/><rect class='tt' x='257' y='193' width='7' height='13' rx='2'/>
+<g class='z' data-k='jawf'><path class='hl' d='M262 178C236 162 206 160 182 168L168 184C180 196 200 192 214 192C236 190 252 190 262 190Z'/><circle class='d' cx='214' cy='178' r='12'/><text x='214' y='178'>1</text></g>
+<g class='z' data-k='halq'><path class='hl' d='M152 192L168 186L186 238C196 252 190 272 196 296L148 296Z'/><circle class='d' cx='168' cy='244' r='12'/><text x='168' y='244'>2</text></g>
+<g class='z' data-k='lisan'><path class='hl' d='M186 238C174 214 188 196 214 192C236 190 252 190 262 190C258 200 240 206 224 214C206 222 200 236 204 254Z'/><circle class='d' cx='226' cy='206' r='12'/><text x='226' y='206'>3</text></g>
+<g class='z' data-k='shafa'><circle class='d' cx='290' cy='192' r='12'/><text x='290' y='192'>4</text></g>
+<g class='z' data-k='xay'><path class='hl' d='M270 152C245 136 205 134 160 152L172 166C205 152 240 158 262 176Z'/><circle class='d' cx='224' cy='150' r='12'/><text x='224' y='150'>5</text></g>
+</svg>`;
+const MXL=[..."ءهعحغخ"].map(c=>[c,"halq"]).concat([..."قكجشضلنرطدتصزسظذث"].map(c=>[c,"lisan"]),[..."فبم"].map(c=>[c,"shafa"]));
+const mxName=k=>MXZ.find(z=>z[0]===k)[2];
+function mxQuiz(){const four=["jawf","halq","lisan","shafa"],list=mix(MXL).slice(0,7).concat([["ا","jawf"]]);
+ quiz(mix(list).map(x=>[x[0]==="ا"?"Cho'ziq «aa» harfi qayerdan chiqadi?":"Bu harf qayerdan chiqadi?",x[0],mxName(x[1]),...mix(four.filter(k=>k!==x[1])).slice(0,2).map(mxName)]),r=>{
+  const n=r.filter(Boolean).length;win(n*3);saveBest("mx",n);fin("Natija: "+n+" / "+r.length,"+"+n*3+" XP · Rekord: "+best.mx+" / 8",mxQuiz,()=>mxMap())})}
+const mxMap=reg(function(k){app.innerHTML="";el("h2","👄 Maxraj xaritasi");el("p","Maxraj — harf chiqadigan joy. Hammasi 5 guruh, 17 ta maxraj. Xaritadagi raqamni yoki tugmani bosing.");
+ const wrap=el("div","","mxmap");wrap.innerHTML=MXSVG;const chips=el("div","","mxchips"),det=el("div","");
+ const zs=[...wrap.querySelectorAll(".z")];
+ function sel(z){zs.forEach(g=>g.classList.toggle("on",g.dataset.k===z));[...chips.children].forEach(b=>b.classList.toggle("on",b.dataset.k===z));det.innerHTML="";const Z=MXZ.find(x=>x[0]===z),h=node("div",det,"mxh");
+  node("div",h,"ar",Z[1]);node("strong",h,"",Z[2]+" · "+Z[3].length+" ta maxraj");
+  Z[3].forEach(id=>{const p=MXP[id-1],c=node("div",det,"mxp");node("span",c,"n",String(id));node("strong",c,"",p[0]);node("div",c,"lt",p[1]);node("p",c,"",p[2]);sound(c,"mx_"+id)})}
+ MXZ.forEach((z,i)=>{const b=node("button",chips,"",(i+1)+" · "+z[2]);b.dataset.k=z[0];b.onclick=()=>sel(z[0])});
+ zs.forEach(g=>g.onclick=()=>sel(g.dataset.k));sel(k||"halq");
+ el("p","Bu soddalashtirilgan xarita. To'g'ri talaffuz uchun ustoz ovozini tinglang.","hint");
+ btn("🎯 Mashq: harf qayerdan chiqadi?",()=>mxQuiz()).className="main"},0);
+
+// ---------- 2. Arabcha klaviatura ----------
+const KB=[[..."ضصثقفغعهخحجد"],[..."شسيبلاتنمكطذ"],["ئ","ء","ؤ","ر","لا","ى","ة","و","ز","ظ"]];
+const KSET=new Set(KB.flat().join(""));
+const norm=s=>bare(s).replace(/[أإآٱ]/g,"ا").replace(/ـ/g,"");
+const kbPool=()=>allWords().map(w=>[w[0],w[1],norm(w[0])]).filter(w=>!/\s/.test(w[2])&&w[2].length>=2&&w[2].length<=8&&[...w[2]].every(c=>KSET.has(c)));
+function keyboard(on){const k=el("div","","kb");KB.forEach(r=>{const row=node("div",k,"r");r.forEach(c=>{const b=node("button",row,"",c);b.onclick=()=>on(c,b)})});return k}
+const flash=(b,c)=>{b.classList.add(c);setTimeout(()=>b.classList.remove(c),320)};
+const kbLetters=reg(function(){app.innerHTML="";const list=mix(ALL).slice(0,10),t0=Date.now();let n=0,miss=0,lock=false;
+ el("h2","🔤 Harfni toping");const info=el("p",""),q=el("div","","kbq"),hint=el("p","","hint");
+ function show(){info.textContent=(n+1)+" / "+list.length;q.textContent=list[n][1];hint.textContent=list[n][2]}show();
+ keyboard((c,b)=>{if(lock)return;if(c===list[n][0]){flash(b,"g");n++;if(n<list.length)return show();lock=true;const s=Math.round((Date.now()-t0)/1000),xp=Math.max(5,20-miss*2);win(xp);mark("game");setTimeout(()=>fin("Barakalla!",s+" soniya · "+miss+" xato · +"+xp+" XP",()=>kbLetters(),()=>kbHome()),350)}else{miss++;flash(b,"x")}})},0);
+const kbType=reg(function(){const list=mix(kbPool()).slice(0,6),t0=Date.now();let n=0,miss=0,mw=0,letters=0,got="",lock=false;app.innerHTML="";
+ el("h2","✍️ So'z yozish");const info=el("p",""),uz=el("h3",""),mod=el("div","","ar"),out=el("div","","kbout");el("p","Harakatsiz yozing. Alifning turlari (ا، أ، إ) bir xil sanaladi.","hint");
+ function show(){got="";mw=0;info.textContent=(n+1)+" / "+list.length;uz.textContent=list[n][1];mod.textContent=list[n][0];out.textContent=""}show();
+ keyboard((c,b)=>{if(lock)return;const need=list[n][2];if(need.startsWith(c,got.length)){flash(b,"g");got+=c;out.textContent=got;if(got.length<need.length)return;letters+=need.length;win(mw?2:4);lock=true;
+   setTimeout(()=>{n++;if(n<list.length){lock=false;return show()}mark("game");const s=Math.max(1,Math.round((Date.now()-t0)/1000)),cpm=Math.round(letters/s*60);saveBest("kb",cpm);fin("Barakalla!",list.length+" so'z · "+s+" soniya · "+cpm+" harf/daq · "+miss+" xato · Rekord: "+best.kb+" harf/daq",()=>kbType(),()=>kbHome())},650)}
+  else{miss++;mw++;flash(b,"x")}})},0);
+const kbHome=reg(function(){app.innerHTML="";el("h2","⌨️ Arabcha klaviatura");el("p","Telefonda arabcha yozish uchun harflar joyini yodlab oling.");
+ card("🔤","Harfni toping","10 ta harf · tugmalar joyi",()=>kbLetters());
+ card("✍️","So'z yozish",best.kb?"Rekord: "+best.kb+" harf/daq":"6 ta so'z · tezlik",()=>kbType());
+ el("p","Maslahat: telefon sozlamalaridan klaviaturaga «العربية» tilini qo'shsangiz, Telegramda ham arabcha yoza olasiz.","card")},0);
+
+// ---------- 3. Sertifikat ----------
+const CERT=PLACES.map((p,i)=>({id:["uy","maktab","bozor","kutub"][i],name:i<3?"A0 · "+p[2]+" bosqichi":"A0 · Fonetika kursi (to'liq)",line:i<3?"A0 · "+p[2]+" bosqichini":"A0 · Fonetika darajasini",ar:p[1],end:p[4]}));
+function certRefresh(){if(!user||document.getElementById("lg"))return 0;const c=get("arabCert",{}),add=CERT.filter(s=>a0>=s.end&&!c[s.id]);if(!add.length)return 0;add.forEach(s=>c[s.id]=isoDay());put("arabCert",c);note(add.length>1?"🎖️ "+add.length+" ta yangi sertifikat ochildi":"🎖️ Yangi sertifikat: "+add[0].name);return add.length}
+setInterval(()=>{try{certRefresh()}catch(e){}},4000);
+const certSub=()=>{certRefresh();const c=get("arabCert",{});return CERT.filter(s=>c[s.id]).length+" / "+CERT.length+" ochilgan"};
+const FA="'Amiri','Noto Naskh Arabic','Scheherazade New','Traditional Arabic','Geeza Pro',serif",FL="Georgia,'Times New Roman',serif";
+function cvs(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d")]}
+function say(g,t,x,y,font,size,maxW,color){g.fillStyle=color;let s=size;do{g.font=font.replace("%",s+"px");s-=2}while(g.measureText(t).width>maxW&&s>16);g.fillText(t,x,y)}
+const spc=t=>t.split("").join(" ");
+function certCanvas(i){const S=CERT[i],date=get("arabCert",{})[S.id]||isoDay(),W=1000,H=1414,[c,g]=cvs(W,H);
+ const bg=g.createRadialGradient(W/2,H*.4,120,W/2,H*.5,H*.85);bg.addColorStop(0,"#fffaf0");bg.addColorStop(1,"#efe0b8");g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle="#0e5a3e";g.lineWidth=18;g.strokeRect(34,34,W-68,H-68);g.strokeStyle="#c9972f";g.lineWidth=4;g.strokeRect(62,62,W-124,H-124);g.lineWidth=1.5;g.strokeRect(76,76,W-152,H-152);
+ [[62,62],[W-62,62],[62,H-62],[W-62,H-62]].forEach(p=>{g.save();g.translate(p[0],p[1]);g.rotate(Math.PI/4);g.fillStyle="#c9972f";g.fillRect(-15,-15,30,30);g.fillStyle="#0e5a3e";g.fillRect(-8,-8,16,16);g.restore()});
+ g.textAlign="center";g.textBaseline="alphabetic";
+ say(g,spc("ARQAM"),W/2,176,"700 %  "+FL,46,600,"#0e5a3e");say(g,"Arab tili o'quv ilovasi",W/2,222,"italic %  "+FL,26,600,"#8a6a1c");
+ say(g,"شَهَادَة",W/2,370,"700 %  "+FA,150,640,"#0e5a3e");say(g,spc("SERTIFIKAT"),W/2,440,"700 %  "+FL,38,640,"#c9972f");
+ g.strokeStyle="#c9972f";g.lineWidth=2;g.beginPath();g.moveTo(240,484);g.lineTo(470,484);g.moveTo(530,484);g.lineTo(760,484);g.stroke();g.save();g.translate(500,484);g.rotate(Math.PI/4);g.fillStyle="#c9972f";g.fillRect(-8,-8,16,16);g.restore();
+ say(g,"Ushbu sertifikat egasi:",W/2,570,"italic %  "+FL,32,700,"#5b4a22");
+ const nm=user?user.ism+" "+user.familiya:"";say(g,nm,W/2,690,"700 %  "+FL,88,780,"#0e5a3e");g.strokeStyle="#c9972f";g.lineWidth=2.5;g.beginPath();g.moveTo(170,722);g.lineTo(830,722);g.stroke();
+ say(g,"ARQAM arab tili kursining",W/2,808,"%  "+FL,36,760,"#3d3317");say(g,S.line,W/2,890,"700 %  "+FL,56,800,"#0e5a3e");say(g,S.ar,W/2,990,"%  "+FA,92,640,"#c9972f");
+ say(g,"muvaffaqiyatli tugatgani uchun taqdirlanadi.",W/2,1068,"%  "+FL,34,800,"#3d3317");
+ g.strokeStyle="#5b4a22";g.lineWidth=1.5;g.beginPath();g.moveTo(140,1250);g.lineTo(380,1250);g.moveTo(620,1250);g.lineTo(860,1250);g.stroke();
+ say(g,dmy(date),260,1234,"700 %  "+FL,34,230,"#0e5a3e");say(g,"Sana",260,1282,"%  "+FL,24,230,"#6b5a30");
+ say(g,"Bintu Maruf",740,1234,"italic 700 %  "+FL,40,230,"#0e5a3e");say(g,"Ilova asoschisi",740,1282,"%  "+FL,24,230,"#6b5a30");
+ const sg=g.createRadialGradient(480,1190,10,500,1200,80);sg.addColorStop(0,"#ffe9a3");sg.addColorStop(1,"#b88620");g.fillStyle=sg;g.beginPath();g.arc(500,1200,74,0,7);g.fill();g.strokeStyle="#7a5a12";g.lineWidth=3;g.beginPath();g.arc(500,1200,62,0,7);g.stroke();
+ say(g,"✦",500,1198,"%  "+FL,44,70,"#0e5a3e");say(g,"ARQAM",500,1236,"700 %  "+FL,20,100,"#0e5a3e");
+ say(g,"ARQAM ilovasining ichki o'quv sertifikati. Davlat hujjati emas.",W/2,1334,"italic %  "+FL,22,820,"#7a6a45");return c}
+function saveImg(b,name){const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function imgBlock(c,name,text){const img=document.createElement("img");img.className="shot";img.alt=name;img.src=c.toDataURL("image/png");app.appendChild(img);
+ btn("📤 Ulashish",()=>c.toBlob(async b=>{const f=new File([b],name+".png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e&&e.name==="AbortError")return}saveImg(b,name)},"image/png")).className="main";
+ btn("⬇️ Yuklab olish",()=>c.toBlob(b=>saveImg(b,name),"image/png"));el("p","Telefonda: rasmni bosib turing va «Rasmni saqlash» ni tanlang.","hint")}
+const certs=reg(function(){certRefresh();app.innerHTML="";el("h2","🎖️ Sertifikatlarim");el("p","A0 bosqichlarini tugatsangiz, sertifikat o'zi ochiladi.");const c=get("arabCert",{});
+ CERT.forEach((s,i)=>{const on=!!c[s.id],b=card(on?"🎖️":"🔒",s.name,on?"Berilgan sana: "+dmy(c[s.id])+" ›":"Ochiladi: "+s.end+"-kun · hozir "+Math.min(a0,s.end)+" / "+s.end,()=>certView(i));b.disabled=!on});
+ el("p","Bu ARQAM kursining ichki sertifikati; davlat hujjati emas.","hint")},2);
+const certView=reg(function(i){app.innerHTML="";el("h2",CERT[i].name);imgBlock(certCanvas(i),"arqam-sertifikat-"+CERT[i].id,"Men ARQAM da "+CERT[i].line+" tugatdim!")},2);
+
+// ---------- 4. Ulashish va taklif ----------
+const inviteName=()=>user?user.ism+" "+user.familiya:"";
+const inviteLink=()=>BOT_LINK||LINKS.telegram;
+const inviteText=()=>"Men ARQAM ilovasida arab tilini o'rganyapman: "+stat.xp+" XP, "+streak()+" kun ketma-ket! Siz ham qo'shiling.\nYozayotganda ayting: «"+inviteName()+" taklif qildi».";
+function tgShare(text,url){const u="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text);try{if(tg&&tg.openTelegramLink)return tg.openTelegramLink(u)}catch(e){}window.open(u,"_blank")}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();return ok}}
+function resCanvas(){const W=1080,H=1350,[c,g]=cvs(W,H),n=get("arabCert",{});certRefresh();
+ const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#1c8260");bg.addColorStop(1,"#06251c");g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle="#eecb6f";g.lineWidth=6;g.strokeRect(40,40,W-80,H-80);g.lineWidth=1.5;g.strokeRect(62,62,W-124,H-124);g.textAlign="center";g.textBaseline="alphabetic";
+ say(g,spc("ARQAM"),W/2,170,"700 %  "+FL,60,700,"#ffe29a");say(g,"Arab tili o'quv ilovasi",W/2,216,"italic %  "+FL,28,700,"#d5e8db");
+ say(g,inviteName(),W/2,380,"700 %  "+FL,96,880,"#fffaf0");say(g,title_()+" · Daraja "+(user&&user.daraja||"A0"),W/2,446,"%  "+FL,38,880,"#ffe29a");
+ const st=[["XP",String(stat.xp)],["Ketma-ket kun",String(streak())],["A0 darslari",a0+" / 120"],["Sertifikat",CERT.filter(s=>n[s.id]||a0>=s.end).length+" / "+CERT.length]];
+ st.forEach((s,i)=>{const x=110+(i%2)*450,y=520+Math.floor(i/2)*230;g.fillStyle="rgba(255,255,255,.08)";g.strokeStyle="rgba(238,203,111,.7)";g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x,y,410,190,26):g.rect(x,y,410,190);g.fill();g.stroke();
+  say(g,s[1],x+205,y+105,"700 %  "+FL,76,360,"#ffe29a");say(g,s[0],x+205,y+152,"%  "+FL,30,360,"#d5e8db")});
+ const h=HIKMAT[Math.floor(Date.now()/864e5)%HIKMAT.length];say(g,h[0],W/2,1054,"%  "+FA,70,880,"#fffaf0");say(g,h[1],W/2,1112,"italic %  "+FL,30,880,"#d5e8db");
+ say(g,"Arab tilini ARQAM bilan o'rganing",W/2,1210,"700 %  "+FL,40,880,"#ffe29a");say(g,"@bintumaruvf",W/2,1262,"%  "+FL,30,880,"#d5e8db");return c}
+const shareRes=reg(function(){app.innerHTML="";el("h2","🖼️ Natija rasmi");el("p","Yutuqlaringizni do'stlaringizga yuboring.");imgBlock(resCanvas(),"arqam-natija",inviteText()+" "+inviteLink())},2);
+const invite=reg(function(){app.innerHTML="";el("h2","📤 Do'stni taklif qilish");el("p","Do'stlaringiz bilan birga o'rganish osonroq.");
+ box("lux",[["em","TAKLIF QILUVCHI"],["h3",inviteName()],["p","Do'stingiz ustozga yozayotganda shu ismni aytsin."+(INVITE.bonus?" "+INVITE.bonus:"")]]);
+ const m=el("p",inviteText(),"card");m.style.whiteSpace="pre-wrap";
+ btn("✈️ Telegramda yuborish",()=>tgShare(inviteText(),inviteLink())).className="main";
+ btn("📋 Matnni nusxalash",async()=>note(await copyText(inviteText()+" "+inviteLink())?"Nusxalandi ✓":"Nusxalab bo'lmadi"));
+ card("🖼️","Natija rasmi","Yutuqlaringizni ulashing",()=>shareRes());card("🎖️","Sertifikatlarim",certSub(),()=>certs())},2);
+
 gate();
 </script>
 </body>
