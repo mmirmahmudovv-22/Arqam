@@ -366,7 +366,7 @@ const myProfile=reg(function(){app.innerHTML="";el("h2","Profil");const h=el("di
  const bar=(t,v,m)=>{el("p",t+": "+v+" / "+m,"card");const p=el("progress","");p.max=m;p.value=v};
  bar("XP (keyingi unvongacha)",stat.xp,next||stat.xp);bar("A0 darslari",a0,120);bar("Ketma-ket kunlar (maqsad 7)",Math.min(streak(),7),7);
  el("h3","👤 Ma'lumotlarim");[["Yosh",user.yosh],["Telefon",user.tel],["Jins",user.jins]].forEach(x=>el("p",x[0]+": "+x[1],"card"));
- untilMs()&&card("💳","Obuna",subText(),()=>subPage());card("🎖️","Sertifikatlarim",certSub(),()=>certs());card("📤","Do'stni taklif qilish","Natijani ulashish",()=>invite());card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)});founder()},2);
+ untilMs()&&card("💳","Obuna",subText(),()=>subPage());card("🔑","Parolni o'zgartirish","Xavfsizlik",()=>passPage());card("🎖️","Sertifikatlarim",certSub(),()=>certs());card("📤","Do'stni taklif qilish","Natijani ulashish",()=>invite());card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)});founder()},2);
 const oldChrome=chrome;
 chrome=function(mode,tab){const m={0:0,1:1,4:2};const f=cur&&cur.me;oldChrome(mode,tab);nav.querySelectorAll("button").forEach(b=>b.classList.remove("on"));const i=tab===undefined?-1:tab;const b=nav.children[i];if(b)b.classList.add("on")};
 TABS.splice(0,TABS.length,["🏠","Bosh",()=>home()],["📚","Darsliklar",()=>books()],["👤","Profil",()=>myProfile()]);
@@ -823,8 +823,11 @@ const certView=reg(function(i){app.innerHTML="";el("h2",CERT[i].name);imgBlock(c
 
 // ---------- 4. Ulashish va taklif ----------
 const inviteName=()=>user?user.ism+" "+user.familiya:"";
-const inviteLink=()=>BOT_LINK||LINKS.telegram;
-const inviteText=()=>"Men ARQAM ilovasida arab tilini o'rganyapman: "+stat.xp+" XP, "+streak()+" kun ketma-ket! Siz ham qo'shiling.\nYozayotganda ayting: «"+inviteName()+" taklif qildi».";
+const REFDAYS=7;
+const refLink=()=>{const b=get("arabBot",""),l=get("arabOwner",null);return b&&l?"https://t.me/"+b+"?start=r_"+l:""};
+async function botRefresh(){try{const r=await fetch(SERVER+"/botinfo");if(r.ok){const d=await r.json();if(d.bot)put("arabBot",d.bot)}}catch(e){}}
+const inviteLink=()=>refLink()||BOT_LINK||LINKS.telegram;
+const inviteText=()=>"Men ARQAM ilovasida arab tilini o'rganyapman: "+stat.xp+" XP, "+streak()+" kun ketma-ket! Siz ham qo'shiling."+(refLink()?"":"\nYozayotganda ayting: «"+inviteName()+" taklif qildi».");
 function tgShare(text,url){const u="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text);try{if(tg&&tg.openTelegramLink)return tg.openTelegramLink(u)}catch(e){}window.open(u,"_blank")}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();return ok}}
 function resCanvas(){const W=1080,H=1350,[c,g]=cvs(W,H),n=get("arabCert",{});certRefresh();
@@ -839,7 +842,7 @@ function resCanvas(){const W=1080,H=1350,[c,g]=cvs(W,H),n=get("arabCert",{});cer
  say(g,"Arab tilini ARQAM bilan o'rganing",W/2,1210,"700 %  "+FL,40,880,"#ffe29a");say(g,"@bintumaruvf",W/2,1262,"%  "+FL,30,880,"#d5e8db");return c}
 const shareRes=reg(function(){app.innerHTML="";el("h2","🖼️ Natija rasmi");el("p","Yutuqlaringizni do'stlaringizga yuboring.");imgBlock(resCanvas(),"arqam-natija",inviteText()+" "+inviteLink())},2);
 const invite=reg(function(){app.innerHTML="";el("h2","📤 Do'stni taklif qilish");el("p","Do'stlaringiz bilan birga o'rganish osonroq.");
- box("lux",[["em","TAKLIF QILUVCHI"],["h3",inviteName()],["p","Do'stingiz ustozga yozayotganda shu ismni aytsin."+(INVITE.bonus?" "+INVITE.bonus:"")]]);
+ box("lux",[["em","TAKLIF QILUVCHI"],["h3",inviteName()],["p",refLink()?"Do'stingiz shu havola orqali botga kirib, birinchi marta to'lasa, sizga avtomatik +"+REFDAYS+" kun bonus qo'shiladi.":"Do'stingiz ustozga yozayotganda shu ismni aytsin."+(INVITE.bonus?" "+INVITE.bonus:"")]]);
  const m=el("p",inviteText(),"card");m.style.whiteSpace="pre-wrap";
  btn("✈️ Telegramda yuborish",()=>tgShare(inviteText(),inviteLink())).className="main";
  btn("📋 Matnni nusxalash",async()=>note(await copyText(inviteText()+" "+inviteLink())?"Nusxalandi ✓":"Nusxalab bo'lmadi"));
@@ -901,6 +904,16 @@ const payWall=reg(function(what){app.innerHTML="";el("h2","🔒 "+(what||"Obuna 
 const gated=(what,fn)=>(...a)=>isTrial()?payWall(what):fn(...a);
 const lessonPaid=lesson;
 lesson=function(d){return isTrial()&&d>=FREE?payWall((d+1)+"-dars"):lessonPaid(d)};
+
+// ---------- 7. Parolni o'zgartirish ----------
+const passPage=reg(function(){app.innerHTML="";el("h2","🔑 Parolni o'zgartirish");
+ el("p","Yangi parol kamida 6 belgidan iborat bo'lsin. Katta-kichik harf farq qilmaydi. Parolni hech kimga bermang.","hint");
+ const mk=ph=>{const i=document.createElement("input");i.type="password";i.placeholder=ph;i.autocomplete="off";i.autocapitalize="none";i.spellcheck=false;i.style.cssText="display:block;width:100%;box-sizing:border-box;margin:8px 0";app.appendChild(i);return i};
+ const o=mk("Eski parol"),n=mk("Yangi parol"),n2=mk("Yangi parolni takrorlang"),msg=el("p","","hint");
+ const go=btn("Saqlash",async()=>{if(n.value.trim().length<6)return msg.textContent="Yangi parol kamida 6 belgi bo'lsin.";if(n.value!==n2.value)return msg.textContent="Yangi parollar bir xil emas.";go.disabled=true;msg.textContent="Saqlanmoqda...";
+  try{const r=await fetch(SERVER+"/passwd",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+get("arabToken","")},body:JSON.stringify({old:o.value,new:n.value})});const d=await r.json().catch(()=>({}));
+   if(r.ok){o.value=n.value=n2.value="";msg.textContent="✅ Parol almashtirildi. Keyingi kirishda yangi paroldan foydalaning.";note("✅ Parol almashtirildi")}else msg.textContent=d.error||"Xatolik"}catch(e){msg.textContent="Internet yoki server bilan muammo."}go.disabled=false});go.className="main"},2);
+botRefresh();
 
 gate();
 </script>
