@@ -95,7 +95,10 @@ function quiz(list, done) {
   show();
 }
 
-function addVideo(d){const v=el("video","");v.controls=true;v.playsInline=true;v.preload="metadata";v.src="a0_"+(d+1)+".mp4";v.style.cssText="width:100%;max-height:70vh;border-radius:16px";v.onerror=()=>v.remove();}
+// Dars videosi a0_N.mp4; video bo'lmasa shu nomdagi ovoz (a0_N.mp3 yoki a0_N.m4a) ijro etiladi. N = nazariy dars tartib raqami (1–50)
+function addVideo(d){const n="a0_"+(d+1),v=el("video","");v.controls=true;v.playsInline=true;v.preload="metadata";v.style.cssText="width:100%;max-height:70vh;border-radius:16px";
+ v.onerror=()=>{const ex=[".mp3",".m4a"],a=document.createElement("audio");a.controls=true;a.preload="metadata";a.style.cssText="width:100%;margin:8px 0";a.onerror=()=>{if(ex.length)a.src=n+ex.shift();else a.remove()};v.replaceWith(a);a.src=n+ex.shift()};
+ v.src=n+".mp4";}
 // ===== A0 kursi: 1-hafta =====
 const L=s=>s.split(";").map(x=>x.split("|"));
 const DAYS=[
@@ -404,7 +407,7 @@ function pad(ch){el("p","Barmoq bilan harf ustidan yozing: "+ch,"card");const c=
  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};c.onpointerup=c.onpointercancel=()=>on=false;
  c.onpointermove=e=>{if(!on)return;x.lineWidth=7;x.lineCap="round";x.strokeStyle="#fff";x.lineTo(...at(e));x.stroke()};btn("🧽 Tozalash",base)}
 lesson=reg(function(d){const p=PLAN[d];app.innerHTML="";el("h3",(d+1)+"-kun: "+TITLES[d]);el("p","30 daqiqa · "+Math.ceil((d+1)/30)+"-oy");
- if(p.t==="c"){addVideo(p.o-1);if(p.o<=5)DAYS[p.o-1].forEach(x=>{el("div",x[0],"ar");el("p",x[1]+": "+x[2])});else if(p.o===6)FORMS.forEach(f=>el("div",f.join("   "),"ar"));else A[p.o].info.forEach(x=>el("p",x,"card"))}
+ if(p.t==="c"){addVideo(CORE.indexOf(p.o));if(p.o<=5)DAYS[p.o-1].forEach(x=>{el("div",x[0],"ar");el("p",x[1]+": "+x[2])});else if(p.o===6)FORMS.forEach(f=>el("div",f.join("   "),"ar"));else A[p.o].info.forEach(x=>el("p",x,"card"))}
  else if(p.t==="w")mix(lettersSeen(d)).slice(0,3).forEach(x=>pad(x[0]));
  else if(p.t==="r"){el("p","Bo'g'inlarni ovoz chiqarib o'qing.");const g=el("div","","grid");mix(syll()).slice(0,16).forEach(x=>{const e=document.createElement("div");e.className="card syl";e.textContent=x[0]+"  "+x[1];g.appendChild(e)})}
  else if(p.t==="v"){el("p","Bugungi so'zlar. 5 marta takrorlang va daftarga yozing.");wordsFor(p).forEach(x=>el("p",x[0]+"  —  "+x[1],"card word"))}
