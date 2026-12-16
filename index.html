@@ -95,7 +95,7 @@ function quiz(list, done) {
   show();
 }
 
-// Dars videosi a0_N.mp4; video bo'lmasa shu nomdagi ovoz (a0_N.mp3 yoki a0_N.m4a) ijro etiladi. N = nazariy dars tartib raqami (1–50)
+// Dars videosi a0_N.mp4 (N = video tartib raqami); video bo'lmasa shu nomdagi ovoz (a0_N.mp3 yoki a0_N.m4a) ijro etiladi
 function addVideo(d){const n="a0_"+(d+1),v=el("video","");v.controls=true;v.playsInline=true;v.preload="metadata";v.style.cssText="width:100%;max-height:70vh;border-radius:16px";
  v.onerror=()=>{const ex=[".mp3",".m4a"],a=document.createElement("audio");a.controls=true;a.preload="metadata";a.style.cssText="width:100%;margin:8px 0";a.onerror=()=>{if(ex.length)a.src=n+ex.shift();else a.remove()};v.replaceWith(a);a.src=n+ex.shift()};
  v.src=n+".mp4";}
@@ -377,23 +377,25 @@ const homeW=home;
 home=function(){homeW();if(user&&user.daraja){const f=app.querySelector(".founder");[["🧩","Mashq","Lug'at va 4 mahorat",()=>practice()],["🎓","Imtihonlar","CEFR, At-Tanal, Mock",()=>exams()]].forEach(x=>app.insertBefore(card(...x),f));cur={f:home,me:()=>home()};chrome("",0)}};
 // ===== A0: 120 kunlik kurs =====
 const OT=TITLES.slice(0,60),oq=dayQuiz;
-const CORE=[1,2,3,4,5,6,8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,27,29,30,31,32,33,34,36,37,38,39,40,41,43,44,45,46,47,48,50,51,52,53,54,55,57,58];
+// 43 ta video dars: har biri bir yoki bir nechta eski dars (A[n]) mazmunini oladi. Video fayli: a0_<tartib raqami>.mp4
+const UNITS=[[1],[2],[3],[4],[5],[10,11,12,15],[13,16],[22,23,24,25],[6],[8],[9],[17],[18],[19],[20],[26],[27],[29],[30],[31],[32],[33],[34],[36],[37],[38],[39],[40],[41],[43],[44],[45],[46],[47],[48],[50],[51],[52],[53],[54],[55],[57],[58]];
+const UT=["Harflar: ا ب ت ث ج","Harflar: ح خ د ذ ر ز","Harflar: س ش ص ض ط ظ","Harflar: ع غ ف ق ك","Harflar: ل م ن ه و ي","Harakatlar va tanvin","Sukun va tashdid","Hamza: hamzatul qat' va hamzatul vasl","Harflarning shakllari","Qo'l beradigan harflar","Qo'l bermaydigan harflar","Cho'ziq unlilar: alif","Cho'ziq unlilar: vov va yo","Ta marbuta va alif maqsura","O'qish mashqi","Shamsiy harflar","Qamariy harflar","Mahraj nima","Javf (bo'shliq)","Bo'g'iz: eng chuqur va o'rta qism","Bo'g'iz: og'izga yaqin qism","Til orqasi: qof","Til orqasi: kof","Til o'rtasi","Til yoni: dod va lom","Til uchi: nun, ro, to guruhi","Til uchi: sirg'aluvchilar va tishlararo","Lab harflari","Dimog' (burun bo'shlig'i)","Sifat nima","Hams va jahr","Shidda va rixva","Isti'lo va istifol","Itboq va infitoh","Izloq va ismot","Safir","Qalqala","Lin","Inhirof va takrir","Tafashshiy va istitola","Yo'g'on ro","Ingichka ro","O'xshash tovushlar"];
 const KIND=[["w","✍️ Yozish mashqi"],["r","📖 O'qish mashqi"],["v","🔤 Yangi so'zlar"],["f","👁️ Harflarni farqlash"],["g","🎮 Tezlik o'yini"]];
 const WB="شَمْسٌ=quyosh,قَمَرٌ=oy,نَجْمٌ=yulduz,سَمَاءٌ=osmon,أَرْضٌ=yer,بَحْرٌ=dengiz,نَهْرٌ=daryo,جَبَلٌ=tog',شَجَرَةٌ=daraxt,زَهْرَةٌ=gul,مَطَرٌ=yomg'ir,رِيحٌ=shamol,رَأْسٌ=bosh,يَدٌ=qo'l,عَيْنٌ=ko'z,أُذُنٌ=quloq,أَنْفٌ=burun,فَمٌ=og'iz,قِطٌّ=mushuk,كَلْبٌ=it,حِصَانٌ=ot,أَسَدٌ=sher,طَائِرٌ=qush,سَمَكٌ=baliq,مَدِينَةٌ=shahar,قَرْيَةٌ=qishloq,سُوقٌ=bozor,شَارِعٌ=ko'cha,مَدْرَسَةٌ=maktab,حَدِيقَةٌ=bog'".split(",").map(x=>x.split("=")).concat(allWords());
 const SIM=[["ب","ت","ث"],["ج","ح","خ"],["د","ذ","ر"],["ر","ز","و"],["س","ش","ص"],["ص","ض","ط"],["ط","ظ","ت"],["ع","غ","ح"],["ف","ق","و"],["ك","ل","ا"],["ن","ي","ب"],["م","ه","و"]];
 const PLAN=[];{let c=0,k=0,flip=0;for(let n=1;n<=120;n++){
  if(n%30===0)PLAN.push({t:"e"});else if(n===119||n%7===0)PLAN.push({t:"s"});
- else if(c<CORE.length&&(flip%2===0||n>=115)){PLAN.push({t:"c",o:CORE[c++]});flip++}else{PLAN.push({t:KIND[k%5][0],k:k++});flip++}}}
+ else if(c<UNITS.length&&(flip%2===0||n>=115)){const u=UNITS[c++];PLAN.push({t:"c",o:u[0],u:u,v:c});flip++}else if(flip%2===0){PLAN.push({t:"s",r:1});flip++}else{PLAN.push({t:KIND[k%5][0],k:k++});flip++}}}
 const lettersSeen=d=>{const m=Math.max(0,...PLAN.slice(0,d).filter(p=>p.t==="c").map(p=>p.o));return ALL.slice(0,Math.max(5,[5,11,17,22,28,28][Math.min(m,6)-1]||5))};
-const coresIn=(a,b)=>PLAN.slice(a,b).filter(p=>p.t==="c").map(p=>p.o);
+const coresIn=(a,b)=>PLAN.slice(a,b).filter(p=>p.t==="c").flatMap(p=>p.u);
 const pool=l=>l.flatMap(o=>oq(o-1));
-PLAN.forEach((p,d)=>{TITLES[d]=p.t==="c"?OT[p.o-1]:p.t==="e"?((d+1)/30)+"-oy imtihoni":p.t==="s"?"Takrorlash va test":KIND[p.k%5][1]});TITLES.length=120;
+PLAN.forEach((p,d)=>{TITLES[d]=p.t==="c"?UT[p.v-1]:p.t==="e"?((d+1)/30)+"-oy imtihoni":p.t==="s"?(p.r?"Umumiy takrorlash":"Takrorlash va test"):KIND[p.k%5][1]});TITLES.length=120;
 const HK=[["َ","a"],["ِ","i"],["ُ","u"]],SY={ب:"b",ت:"t",ج:"j",د:"d",ر:"r",ز:"z",س:"s",ش:"sh",ف:"f",ك:"k",ل:"l",م:"m",ن:"n"};
 const syll=()=>Object.keys(SY).flatMap(l=>HK.map(h=>[l+h[0],SY[l]+h[1]]));
 function wordsFor(p){const i=(p.k/5|0)*5;return Array.from({length:5},(_,j)=>WB[(i+j)%WB.length])}
 function make(d){const p=PLAN[d];
- if(p.t==="c")return oq(p.o-1);
- if(p.t==="s")return mix(pool(coresIn(Math.max(0,d-9),d))).slice(0,15);
+ if(p.t==="c")return p.u.length>1?mix(pool(p.u)).slice(0,10):oq(p.o-1);
+ if(p.t==="s"){let l=p.r?[]:coresIn(Math.max(0,d-9),d);if(!l.length)l=coresIn(0,d);return mix(pool(l)).slice(0,15)}
  if(p.t==="e")return mix(pool(coresIn(d===119?0:d-29,d))).slice(0,d===119?40:25);
  if(p.t==="r")return mix(syll()).slice(0,8).map((x,_,a)=>["O'qing",x[0],x[1],...mix(syll().filter(y=>y[1]!==x[1])).slice(0,2).map(y=>y[1])]);
  if(p.t==="v")return mix(wordsFor(p)).map(x=>["Tarjimasi?",x[0],x[1],...mix(WB.filter(y=>y[1]!==x[1])).slice(0,2).map(y=>y[1])]);
@@ -407,7 +409,7 @@ function pad(ch){el("p","Barmoq bilan harf ustidan yozing: "+ch,"card");const c=
  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};c.onpointerup=c.onpointercancel=()=>on=false;
  c.onpointermove=e=>{if(!on)return;x.lineWidth=7;x.lineCap="round";x.strokeStyle="#fff";x.lineTo(...at(e));x.stroke()};btn("🧽 Tozalash",base)}
 lesson=reg(function(d){const p=PLAN[d];app.innerHTML="";el("h3",(d+1)+"-kun: "+TITLES[d]);el("p","30 daqiqa · "+Math.ceil((d+1)/30)+"-oy");
- if(p.t==="c"){addVideo(CORE.indexOf(p.o));if(p.o<=5)DAYS[p.o-1].forEach(x=>{el("div",x[0],"ar");el("p",x[1]+": "+x[2])});else if(p.o===6)FORMS.forEach(f=>el("div",f.join("   "),"ar"));else A[p.o].info.forEach(x=>el("p",x,"card"))}
+ if(p.t==="c"){addVideo(p.v-1);p.u.forEach(o=>{if(p.u.length>1)el("h3",A[o].t);if(o<=5)DAYS[o-1].forEach(x=>{el("div",x[0],"ar");el("p",x[1]+": "+x[2])});else if(o===6)FORMS.forEach(f=>el("div",f.join("   "),"ar"));else A[o].info.forEach(x=>el("p",x,"card"))})}
  else if(p.t==="w")mix(lettersSeen(d)).slice(0,3).forEach(x=>pad(x[0]));
  else if(p.t==="r"){el("p","Bo'g'inlarni ovoz chiqarib o'qing.");const g=el("div","","grid");mix(syll()).slice(0,16).forEach(x=>{const e=document.createElement("div");e.className="card syl";e.textContent=x[0]+"  "+x[1];g.appendChild(e)})}
  else if(p.t==="v"){el("p","Bugungi so'zlar. 5 marta takrorlang va daftarga yozing.");wordsFor(p).forEach(x=>el("p",x[0]+"  —  "+x[1],"card word"))}
