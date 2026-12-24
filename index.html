@@ -268,7 +268,7 @@ function result100(){app.innerHTML="";el("h2","Natija: "+user.ball+" / 100 ball"
  if(user.daraja!=="A0")el("p",user.daraja+" darslari tez orada. Hozircha A0 ochiq.");
  btn("Darsliklar bilan tanishish",intro);btn("📚 Manbalar",()=>sources(result100));}
 // ===== PRO interfeys =====
-const LINKS={manager:""};
+const LINKS={manager:"",bot:"",instagram:""};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let stat=get("arabStat",{xp:0,days:[],wrong:[],best:0});
@@ -295,6 +295,7 @@ let wrapped;
 function reg(f,tab){const g=function(...a){if(!going&&cur&&cur.f!==f)hist.push(cur.me);if(hist.length>30)hist.shift();cur={f,me:()=>g(...a)};f(...a);chrome("",tab);scrollTo(0,0)};return g}
 function card(icon,title,sub,f){const b=btn("",f);b.className="tile";[["i",icon],["strong",title],["small",sub]].forEach(x=>{const e=document.createElement(x[0]);e.textContent=x[1];b.appendChild(e)});return b}
 function link(t,u){if(!u){el("p",t+": havola tez orada","card");return}const a=el("a",t,"card src");a.href=u;a.target="_blank";a.rel="noopener"}
+function contacts(){link("✈️ Telegram: @Arqam_arabuz_bot",LINKS.bot);link("📸 Instagram: @arqam_arab_uz",LINKS.instagram)}
 function greet(){app.innerHTML="";chrome("quiz");top_.innerHTML="";el("div","أَهْلًا وَسَهْلًا","ar");el("h2","Assalomu alaykum, "+user.ism+"!");el("p","Arab tili sayohatingizga xush kelibsiz.");btn("Davom etish ›",()=>{user.salom=1;saveUser();placeIntro()})}
 placeIntro=function(){if(!user.salom)return greet();app.innerHTML="";chrome("",2);el("h2","📝 Darajangizni aniqlaymiz");el("p","Imtihon turini tanlang. Tanlov ixtiyoriy.");
  Object.keys(EXAMS).forEach(k=>card("🎯",k==="Umumiy"?"Umumiy arab tili":k,"Daraja testi, 100 ball",()=>{user.tur=k;saveUser();start()}));
@@ -367,7 +368,7 @@ const myProfile=reg(function(){app.innerHTML="";el("h2","Profil");const h=el("di
  const bar=(t,v,m)=>{el("p",t+": "+v+" / "+m,"card");const p=el("progress","");p.max=m;p.value=v};
  bar("XP (keyingi unvongacha)",stat.xp,next||stat.xp);bar("A0 darslari",a0,120);bar("Ketma-ket kunlar (maqsad 7)",Math.min(streak(),7),7);
  el("h3","👤 Ma'lumotlarim");[["Yosh",user.yosh],["Telefon",user.tel],["Jins",user.jins]].forEach(x=>el("p",x[0]+": "+x[1],"card"));
- untilMs()&&card("💳","Obuna",subText(),()=>subPage());card("🔑","Parolni o'zgartirish","Xavfsizlik",()=>passPage());card("🎖️","Sertifikatlarim",certSub(),()=>certs());card("📤","Do'stni taklif qilish","Natijani ulashish",()=>invite());card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)})},2);
+ untilMs()&&card("💳","Obuna",subText(),()=>subPage());card("🔑","Parolni o'zgartirish","Xavfsizlik",()=>passPage());card("🎖️","Sertifikatlarim",certSub(),()=>certs());card("📤","Do'stni taklif qilish","Natijani ulashish",()=>invite());card("🏅","Nishonlar","Yutuqlaringiz",()=>rating());card("✏️","Ma'lumotlarni o'zgartirish","",()=>{register();chrome("",2)});contacts()},2);
 const oldChrome=chrome;
 chrome=function(mode,tab){const m={0:0,1:1,4:2};const f=cur&&cur.me;oldChrome(mode,tab);nav.querySelectorAll("button").forEach(b=>b.classList.remove("on"));const i=tab===undefined?-1:tab;const b=nav.children[i];if(b)b.classList.add("on")};
 TABS.splice(0,TABS.length,["🏠","Bosh",()=>home()],["📚","Darsliklar",()=>books()],["👤","Profil",()=>myProfile()]);
@@ -432,7 +433,7 @@ const MAP={"🏠":["home","#2fd37a","#0c8a49"],"📚":["book","#ffd45c","#c8860b
 function icon(e){const m=MAP[e]||["star","#ffd45c","#c8860b"],s=document.createElement("span");s.className="ico";s.style.background="linear-gradient(145deg,"+m[1]+","+m[2]+")";s.innerHTML='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">'+P[m[0]]+'</svg>';return s}
 const card0=card;card=function(i,t,sub,f){const b=card0(i,t,sub,f);const x=b.querySelector("i");x.textContent="";x.appendChild(icon(i));return b};
 const chrome0=chrome;chrome=function(mode,tab){chrome0(mode,tab);[...nav.children].forEach((b,i)=>{const t=TABS[i];b.textContent="";const l=document.createElement("span");l.textContent=t[1];b.append(icon(t[0]),l)})};
-LINKS.manager="https://t.me/mirsobit_0733";
+LINKS.manager="https://t.me/mirsobit_0733";LINKS.bot="https://t.me/Arqam_arabuz_bot";LINKS.instagram="https://www.instagram.com/arqam_arab_uz";
 // ===== Minimal dizayn =====
 document.head.insertAdjacentHTML("beforeend",`<style>
 body{background:#0b120f!important;color:#e9e4d6;font-family:system-ui,sans-serif}
@@ -594,7 +595,7 @@ home=reg(function(){clearInterval(gameTimer);if(!user)return register();if(!user
  const g=el("div","","arches");[["book","Arab shahri","A0 · 120 kun",()=>city()],["lamp","O'yinlar","Juft, so'z, tezlik",()=>games()],["chat","Suhbat","Bozor, kafe, safar",()=>talks()],["home","Madaniyat","Shaharlar, xattotlik",()=>culture()],["pen","Mashq","Lug'at va 4 mahorat",()=>practice()],["cap","Imtihon","CEFR, At-Tanal",()=>exams()],["mic","Maxraj xaritasi","Harf qayerdan chiqadi",()=>mxMap()],["kbd","Klaviatura","Arabcha yozish",()=>kbHome()]].forEach(x=>{const b=mk(g,"",x[3]);b.appendChild(li(x[0]));[["strong",x[1]],["small",x[2]]].forEach(y=>{const n=document.createElement(y[0]);n.textContent=y[1];b.appendChild(n)})});
  const h=HIKMAT[Math.floor(Date.now()/864e5)%HIKMAT.length];box("lux",[["em","KUN HIKMATI"],["div",h[0],"ar"],["p",h[1]]]);
  const t=today_(),list=[["test","Bitta test, mashq yoki suhbat"],["game","Bitta o'yin"],["word","Kun so'zini o'rganish"]];el("h3","Kunlik maqsad · "+list.filter(x=>t[x[0]]).length+" / 3");list.forEach(x=>el("div",(t[x[0]]?"◆  ":"◇  ")+x[1],"goal"));
- const w=wordDay();el("h3","Kun so'zi");el("div",w[0],"ar");const m=btn(t.word?w[1]:"Ma'nosini ko'rish",()=>{m.textContent=w[1];if(!today_().word){mark("word");win(5);home()}})},0);
+ const w=wordDay();el("h3","Kun so'zi");el("div",w[0],"ar");const m=btn(t.word?w[1]:"Ma'nosini ko'rish",()=>{m.textContent=w[1];if(!today_().word){mark("word");win(5);home()}});contacts()},0);
 TABS[1]=["📚","Darslar",()=>city()];
 // ===== Login (dostup) =====
 const SERVER="https://arqam-server.mmirmahmudovv.workers.dev";  // Cloudflare Worker manzili
