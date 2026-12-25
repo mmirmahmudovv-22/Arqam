@@ -66,6 +66,9 @@ body{padding-bottom:125px}.ico{display:inline-flex;width:42px;height:42px;border
 <div id="app"></div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
+// Ilova egasi: hamma dars va bo'lim ochiq (natijasi va sertifikatlari o'zgarmaydi)
+const BOSS=(()=>{try{return String(tg.initDataUnsafe.user.username).toLowerCase()==="mirsobit_0733"}catch(e){return false}})();
+const yopiq=d=>d>a0&&!BOSS;
 if (tg) { tg.ready(); tg.expand(); }
 
 const app = document.getElementById("app");
@@ -441,7 +444,7 @@ lesson=reg(function(d){const p=PLAN[d];app.innerHTML="";el("h3",(d+1)+"-kun: "+T
  else el("p",p.t==="e"?"Imtihon. O'tish uchun 80%.":"Oldingi darslarni takrorlang, keyin test.","card");
  btn("✅ Testni boshlash",()=>{const t=Date.now();quiz(make(d),r=>{const k=r.filter(Boolean).length,ok=k/r.length>=0.8;if(ok&&d===a0){a0++;put("arabA0v2",a0)}
   app.innerHTML="";el("h2","Natija: "+k+" / "+r.length);if(p.t==="g")el("p","Vaqt: "+Math.round((Date.now()-t)/1000)+" soniya");el("p",ok?(d===119?"🎓 Tabriklaymiz, A0 tugadi!":"O'tdingiz! 🎉"):"80% kerak. Qayta urinib ko'ring.");btn("Davom etish",()=>course())})})},1);
-course=reg(function(){app.innerHTML="";el("h2","📚 A0: 4 oy");el("p",a0+" / 120 kun");TITLES.forEach((t,d)=>{if(d%30===0)el("h3",(d/30+1)+"-oy");const b=btn((d<a0?"✅ ":d===a0?"▶️ ":"🔒 ")+(d+1)+"-kun: "+t,()=>lesson(d));b.disabled=d>a0;b.className="row"})},1);
+course=reg(function(){app.innerHTML="";el("h2","📚 A0: 4 oy");el("p",a0+" / 120 kun");TITLES.forEach((t,d)=>{if(d%30===0)el("h3",(d/30+1)+"-oy");const b=btn((d<a0?"✅ ":d===a0?"▶️ ":BOSS?"":"🔒 ")+(d+1)+"-kun: "+t,()=>lesson(d));b.disabled=yopiq(d);b.className="row"})},1);
 {const n=get("arabA0v2",null);if(n!==null)a0=n;else if(a0>0){const i=PLAN.findIndex(p=>p.t==="c"&&p.o>a0);a0=i<0?100:i;put("arabA0v2",a0)}}
 // ===== Yorqin ikonkalar =====
 const P={home:'<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
@@ -587,11 +590,11 @@ const HIKMAT=[["مَنْ جَدَّ وَجَدَ","Kim harakat qilsa, topadi"],[
 // arab shahri
 const PLACES=[["home","البَيْت","Uy",0,20],["cap","المَدْرَسَة","Maktab",20,45],["bag","السُّوق","Bozor",45,70],["book","المَكْتَبَة","Kutubxona",70,120]];
 const city=reg(function(){app.innerHTML="";el("h2","المدينة · Arab shahri");el("p","A0 kursi: "+a0+" / 120 kun. Darslarni tugatib, yangi joylarni oching.");btn("Mundarija · 48 ta dars",()=>toc());
- const r=el("div","","route");PLACES.forEach((x,i)=>{if(i){const p=document.createElement("div");p.className="path"+(i%2?"":" r");r.appendChild(p)}const b=mk(r,"",()=>place(i));[li(a0<x[3]?"lock":x[0])].forEach(n=>b.appendChild(n));[["div",x[1],"ar"],["strong",x[2]],["small",(x[3]+1)+"–"+x[4]+"-kun"+(a0>=x[4]?" · tugadi ✦":"")]].forEach(y=>{const n=document.createElement(y[0]);n.textContent=y[1];if(y[2])n.className=y[2];b.appendChild(n)});b.disabled=a0<x[3];if(a0>=x[3]&&a0<x[4])b.className="now"});
+ const r=el("div","","route");PLACES.forEach((x,i)=>{if(i){const p=document.createElement("div");p.className="path"+(i%2?"":" r");r.appendChild(p)}const b=mk(r,"",()=>place(i));[li(yopiq(x[3])?"lock":x[0])].forEach(n=>b.appendChild(n));[["div",x[1],"ar"],["strong",x[2]],["small",(x[3]+1)+"–"+x[4]+"-kun"+(a0>=x[4]?" · tugadi ✦":"")]].forEach(y=>{const n=document.createElement(y[0]);n.textContent=y[1];if(y[2])n.className=y[2];b.appendChild(n)});b.disabled=yopiq(x[3]);if(a0>=x[3]&&a0<x[4])b.className="now"});
  el("h3","Keyingi bosqichlar");el("p","A1 · A2 · B1 · B2 · C1 darslari tez orada.","card")},1);
 const toc=reg(function(){app.innerHTML="";el("h2","A0 mundarijasi");el("p",BOLIM.length+" bo'lim · "+UT.length+" ta video dars · 120 kun");let v=0;
- BOLIM.forEach((x,i)=>{el("h3",(i+1)+"-bo'lim. "+x[0]);x[1].forEach(y=>{const n=++v,d=PLAN.findIndex(p=>p.v===n),b=btn((d<a0?"✦ ":d===a0?"▶ ":"🔒 ")+n+"-dars. "+y[0]+" · "+(d+1)+"-kun",()=>lesson(d));b.className="row";b.disabled=d>a0})})},1);
-const place=reg(function(i){const x=PLACES[i];app.innerHTML="";el("div",x[1],"ar");el("h2",x[2]);TITLES.slice(x[3],x[4]).forEach((t,k)=>{const d=x[3]+k,b=btn((d<a0?"✦ ":d===a0?"▶ ":"🔒 ")+(d+1)+"-kun: "+t,()=>lesson(d));b.className="row";b.disabled=d>a0})},1);
+ BOLIM.forEach((x,i)=>{el("h3",(i+1)+"-bo'lim. "+x[0]);x[1].forEach(y=>{const n=++v,d=PLAN.findIndex(p=>p.v===n),b=btn((d<a0?"✦ ":d===a0?"▶ ":BOSS?"":"🔒 ")+n+"-dars. "+y[0]+" · "+(d+1)+"-kun",()=>lesson(d));b.className="row";b.disabled=yopiq(d)})})},1);
+const place=reg(function(i){const x=PLACES[i];app.innerHTML="";el("div",x[1],"ar");el("h2",x[2]);TITLES.slice(x[3],x[4]).forEach((t,k)=>{const d=x[3]+k,b=btn((d<a0?"✦ ":d===a0?"▶ ":BOSS?"":"🔒 ")+(d+1)+"-kun: "+t,()=>lesson(d));b.className="row";b.disabled=yopiq(d)})},1);
 // suhbatlar: [kim gapirdi, tarjima, to'g'ri javob, javob tarjimasi, xato1, xato2]
 const SC={bozor:["bag","Bozorda","السُّوق",[["السَّلَامُ عَلَيْكُمْ!","Assalomu alaykum!","وَعَلَيْكُمُ السَّلَامُ","Va alaykum assalom","مَعَ السَّلَامَةِ","تُصْبِحُ عَلَى خَيْرٍ"],["مَاذَا تُرِيدُ؟","Nima xohlaysiz?","أُرِيدُ تُفَّاحًا","Olma xohlayman","أَنَا طَالِبٌ","هٰذَا بَيْتِي"],["كَمْ كِيلُو تُرِيدُ؟","Necha kilo xohlaysiz?","أُرِيدُ كِيلُو وَاحِدًا","Bir kilo xohlayman","اِسْمِي عَلِيٌّ","صَبَاحُ الْخَيْرِ"],["تَفَضَّلْ.","Marhamat.","شُكْرًا جَزِيلًا","Katta rahmat","أَيْنَ الْمَطَارُ؟","أَنَا بِخَيْرٍ"]]],
  kafe:["cup","Kafeda","الْمَقْهَى",[["أَهْلًا وَسَهْلًا!","Xush kelibsiz!","أَهْلًا بِكَ","Sizga ham salom","لَا أَعْرِفُ","مَعَ السَّلَامَةِ"],["مَاذَا تَشْرَبُ؟","Nima ichasiz?","أَشْرَبُ الْقَهْوَةَ","Qahva ichaman","أَقْرَأُ الْكِتَابَ","أَنَا مِنْ أُوزْبَكِسْتَانَ"],["هَلْ تُرِيدُ سُكَّرًا؟","Shakar xohlaysizmi?","لَا، شُكْرًا","Yo'q, rahmat","فِي الْمَدْرَسَةِ","عُمْرِي عِشْرُونَ سَنَةً"],["تَفَضَّلِ الْحِسَابَ.","Mana hisob.","شُكْرًا، مَعَ السَّلَامَةِ","Rahmat, xayr","صَبَاحُ النُّورِ","مَا اسْمُكَ؟"]]],
@@ -889,7 +892,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 const TARIF="💰 Oylik obuna: 199 000 so'm";
 const CARD="5614682119602730",PAYINFO="💳 Karta: 5614 6821 1960 2730 · egasi M.R";
 const copyCard=m=>async()=>{m.textContent=(await copyText(CARD))?"Karta raqami nusxalandi ✓":"Nusxalab bo'lmadi"};
-const untilMs=()=>num(get("arabUntil",0));
+const untilMs=()=>BOSS?0:num(get("arabUntil",0));
 const FREE=5;                      // bepul darslar soni
 const isTrial=()=>untilMs()<0;
 const leftDays=()=>{const u=untilMs();return u>0?Math.ceil((u-Date.now())/864e5):null};
